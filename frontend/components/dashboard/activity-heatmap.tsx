@@ -46,7 +46,13 @@ export function ActivityHeatmap({ activity, today }: { activity: ActivityDay[]; 
         </div>
       }
     >
-      <div ref={scroller} className="overflow-x-auto pb-1">
+      <div
+        ref={scroller}
+        role="group"
+        aria-label="Activity in the last year"
+        tabIndex={0} // so it can be scrolled with the keyboard
+        className="overflow-x-auto rounded-md pb-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+      >
         <div
           role="img"
           aria-label={`${activity.length} active days in the last year`}

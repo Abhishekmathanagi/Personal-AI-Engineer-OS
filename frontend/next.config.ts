@@ -13,7 +13,14 @@ if (existsSync(rootEnvFile)) {
   }
 }
 
+const SECURITY_HEADERS = [
+  { key: "Content-Security-Policy", value: "frame-ancestors 'none'" }, // no site can embed the app
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+];
+
 const nextConfig: NextConfig = {
+  headers: async () => [{ source: "/:path*", headers: SECURITY_HEADERS }],
   devIndicators: { position: "bottom-right" }, // keeps the dev badge off the sidebar button
   cacheComponents: true,
   partialPrefetching: true,

@@ -26,7 +26,12 @@ export function CountChart({ label, rows, unit }: CountChartProps) {
     <>
       <div aria-hidden className="h-48">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={rows} margin={{ top: 8, right: 0, bottom: 0, left: -28 }} maxBarSize={24}>
+          <BarChart
+            data={rows}
+            margin={{ top: 8, right: 0, bottom: 0, left: -28 }}
+            maxBarSize={24}
+            accessibilityLayer={false} // the table below does this job
+          >
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="label" tick={AXIS} tickLine={false} axisLine={false} minTickGap={16} />
             <YAxis tick={AXIS} tickLine={false} axisLine={false} allowDecimals={false} />

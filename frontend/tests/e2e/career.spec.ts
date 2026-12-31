@@ -3,10 +3,12 @@ import { expect, test, type Locator, type Page } from "@playwright/test";
 import { apiAs, signOut, signUp } from "./helpers";
 
 async function drag(page: Page, card: Locator, column: Locator) {
-  await column.scrollIntoViewIfNeeded(); // the mouse can only reach what is on screen
+  // In the middle of the window. Near an edge, the page scrolls by itself during the drag.
+  await column.evaluate((node) => node.scrollIntoView({ block: "center", inline: "nearest" }));
   const from = (await card.boundingBox())!;
   const to = (await column.boundingBox())!;
-  await page.mouse.move(from.x + 20, from.y + from.height - 8);
+  // Unlike mouse.move, this waits until nothing covers the card, such as a closing dialog.
+  await card.hover({ position: { x: 20, y: from.height - 8 } });
   await page.mouse.down();
   await page.mouse.move(from.x + 40, from.y + from.height, { steps: 4 });
   await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps: 10 });

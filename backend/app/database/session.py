@@ -3,7 +3,8 @@
 from collections.abc import Iterator
 from functools import lru_cache
 
-from sqlalchemy import Engine, create_engine
+import psycopg
+from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
@@ -12,12 +13,18 @@ from app.core.config import get_settings
 @lru_cache
 def get_engine() -> Engine:
     # pool_pre_ping replaces connections that died, for example after a database restart.
-    return create_engine(
-        get_settings().database_url,
-        pool_pre_ping=True,
-        # Always UTC, so times don't depend on the computer the database runs on.
-        connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
+    engine = create_engine(
+        get_settings().database_url, pool_pre_ping=True, connect_args={"connect_timeout": 5}
     )
+    event.listen(engine, "connect", _use_utc)
+    return engine
+
+
+def _use_utc(connection: psycopg.Connection, _: object) -> None:
+    """Times don't depend on the computer the database runs on. A command is used for this because
+    a connection pooler, such as the one from Supabase, can ignore start options."""
+    connection.execute("SET TIME ZONE 'UTC'")
+    connection.commit()
 
 
 def get_db() -> Iterator[Session]:

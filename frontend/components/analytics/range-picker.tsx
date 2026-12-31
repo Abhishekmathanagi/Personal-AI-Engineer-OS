@@ -1,7 +1,7 @@
 "use client";
 
+import { Choices } from "@/components/shared/choices";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PRESETS, type Preset, type Range } from "@/lib/analytics";
 import type { Day } from "@/lib/dates";
 
@@ -25,15 +25,7 @@ export function RangePicker({
   return (
     <div className="mb-6 grid gap-3">
       <div className="overflow-x-auto pb-1">
-        <Tabs value={preset} onValueChange={(value) => onPreset(value as Preset)}>
-          <TabsList aria-label="Period">
-            {Object.entries(PRESETS).map(([value, label]) => (
-              <TabsTrigger key={value} value={value} className="px-3">
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <Choices label="Period" options={PRESETS} value={preset} onChange={onPreset} />
       </div>
       {preset === "custom" && (
         <div className="flex flex-wrap items-center gap-2 text-sm">

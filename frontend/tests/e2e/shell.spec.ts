@@ -10,6 +10,11 @@ test.beforeEach(async ({ page }) => {
   await signUp(page);
 });
 
+test("other sites can't put the app inside their page", async ({ page }) => {
+  const response = await page.goto("/dashboard");
+  expect(response!.headers()["content-security-policy"]).toBe("frame-ancestors 'none'");
+});
+
 test("home opens the dashboard", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveURL("/dashboard");
@@ -52,7 +57,7 @@ test("command palette opens, searches, navigates and closes", async ({ page }) =
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
-  await page.getByRole("button", { name: "Open command palette" }).click();
+  await page.getByRole("button", { name: "Search or jump to…" }).click();
   await page.getByPlaceholder("Search your work, pages and actions…").fill("job app");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/applications");

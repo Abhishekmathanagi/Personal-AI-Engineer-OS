@@ -71,3 +71,8 @@ def test_two_first_visits_at_once_create_one_profile() -> None:
 @pytest.mark.parametrize("prefix", ["postgres://", "postgresql://", "postgresql+psycopg://"])
 def test_hosted_database_addresses_get_the_right_driver(prefix: str) -> None:
     assert Settings(database_url=f"{prefix}host/db").database_url == "postgresql+psycopg://host/db"
+
+
+def test_a_slash_after_the_frontend_address_does_no_harm() -> None:
+    settings = Settings(cors_origins="https://my-app.vercel.app/, http://localhost:3000")
+    assert settings.cors_origin_list == ["https://my-app.vercel.app", "http://localhost:3000"]

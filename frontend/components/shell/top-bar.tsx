@@ -57,12 +57,11 @@ export function TopBar({ onOpenMobileNav, onOpenPalette }: TopBarProps) {
         <Button
           variant="outline"
           onClick={onOpenPalette}
-          aria-label="Open command palette"
           className="text-muted-foreground md:w-56 md:justify-start"
         >
           <Search aria-hidden />
-          <span className="hidden md:inline">Search or jump to…</span>
-          <Kbd className="ml-auto hidden md:inline-flex">{isMac ? "⌘K" : "Ctrl K"}</Kbd>
+          <span className="sr-only md:not-sr-only">Search or jump to…</span>
+          <Kbd aria-hidden className="ml-auto hidden md:inline-flex">{isMac ? "⌘K" : "Ctrl K"}</Kbd>
         </Button>
         <NotificationsMenu />
         <UserMenu />

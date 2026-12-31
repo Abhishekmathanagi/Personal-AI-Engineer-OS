@@ -5,12 +5,12 @@ import { useState } from "react";
 
 import { ProjectCard } from "@/components/projects/project-card";
 import { ProjectDialog } from "@/components/projects/project-dialog";
+import { Choices } from "@/components/shared/choices";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { QueryState } from "@/components/shared/query-state";
 import { Stats } from "@/components/shared/stats";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAddDialog } from "@/hooks/use-add-dialog";
 import { useProjects, useProjectStats } from "@/hooks/use-projects";
 import { useToday } from "@/hooks/use-today";
@@ -76,31 +76,30 @@ function ProjectStatsRow() {
   );
 }
 
-const FILTERS: Record<string, { label: string; matches: (project: Project) => boolean }> = {
-  active: { label: "Active", matches: isActive },
-  on_hold: { label: "On hold", matches: ({ status }) => status === "on_hold" },
-  completed: { label: "Completed", matches: ({ status }) => status === "completed" },
-  archived: { label: "Archived", matches: ({ status }) => status === "archived" },
-  all: { label: "All", matches: () => true },
+const FILTERS = {
+  active: "Active",
+  on_hold: "On hold",
+  completed: "Completed",
+  archived: "Archived",
+  all: "All",
 };
+type Filter = keyof typeof FILTERS;
+
+function matches(project: Project, filter: Filter): boolean {
+  if (filter === "all") return true;
+  return filter === "active" ? isActive(project) : project.status === filter;
+}
 
 function ProjectGrid({ projects }: { projects: Project[] }) {
   const today = useToday();
-  const [filter, setFilter] = useState("active");
-  const shown = projects.filter(FILTERS[filter].matches);
+  const [filter, setFilter] = useState<Filter>("active");
+  const shown = projects.filter((project) => matches(project, filter));
 
   return (
     <div className="grid gap-4">
+      <h2 className="sr-only">Your projects</h2>
       <div className="overflow-x-auto pb-1">
-        <Tabs value={filter} onValueChange={setFilter}>
-          <TabsList aria-label="Show projects">
-            {Object.entries(FILTERS).map(([value, { label }]) => (
-              <TabsTrigger key={value} value={value} className="px-3">
-                {label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <Choices label="Show projects" options={FILTERS} value={filter} onChange={setFilter} />
       </div>
       {shown.length > 0 ? (
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
