@@ -360,3 +360,12 @@ def test_tool_data_is_never_saved_as_the_answer() -> None:
     state: State = {"messages": [ToolMessage('{"goals": []}', tool_call_id="1")], "steps": 1}
     with pytest.raises(ServiceUnavailableError):
         _final_text(state)
+
+
+def test_the_log_has_the_cost_but_not_the_conversation(
+    client: TestClient, me: Headers, model: FakeModel, caplog: pytest.LogCaptureFixture
+) -> None:
+    model.will(AIMessage("A private answer"))
+    ask(client, me, "A private question")
+    assert "100 tokens in, 10 out" in caplog.text
+    assert "private" not in caplog.text
