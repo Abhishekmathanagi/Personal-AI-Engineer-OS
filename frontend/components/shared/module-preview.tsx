@@ -17,7 +17,7 @@ export function ModulePreview({ href }: { href: string }) {
       <EmptyState
         icon={<Icon />}
         title="Nothing here yet"
-        description={`This page is not built yet. Its features arrive in phase ${item.phase}.`}
+        description={`This page is not built yet. Its features arrive in phase ${item.planned?.phase}.`}
         action={
           <Button asChild variant="outline">
             <Link href="/dashboard">

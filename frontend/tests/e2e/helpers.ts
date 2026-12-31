@@ -26,3 +26,23 @@ export async function signOut(page: Page) {
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await expect(page).toHaveURL("/login");
 }
+
+/** Calls the API as the signed-in person, to prepare data a test isn't about. */
+export async function apiAs(page: Page) {
+  const request = page.waitForRequest((request) => request.url().endsWith("/api/me"));
+  await page.reload();
+  const { authorization } = (await request).headers();
+  const base = "http://localhost:8100/api";
+  return {
+    async get(path: string) {
+      const response = await page.request.get(base + path, { headers: { authorization } });
+      expect(response.ok()).toBe(true);
+      return response.json();
+    },
+    async post(path: string, data: object) {
+      const response = await page.request.post(base + path, { headers: { authorization }, data });
+      expect(response.ok(), await response.text()).toBe(true);
+      return response.json();
+    },
+  };
+}

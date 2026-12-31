@@ -3,6 +3,7 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { GoalDialogProvider } from "@/components/goals/goal-dialog";
 import { CommandPalette } from "@/components/shell/command-palette";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { Sidebar } from "@/components/shell/sidebar";
@@ -13,7 +14,12 @@ import { hasShell } from "@/lib/routes";
 
 /** Adds the sidebar and top bar, except on pages such as login. */
 export function AppShell({ children }: { children: React.ReactNode }) {
-  return hasShell(usePathname()) ? <Workspace>{children}</Workspace> : children;
+  if (!hasShell(usePathname())) return children;
+  return (
+    <GoalDialogProvider>
+      <Workspace>{children}</Workspace>
+    </GoalDialogProvider>
+  );
 }
 
 function Workspace({ children }: { children: React.ReactNode }) {

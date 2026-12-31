@@ -69,17 +69,30 @@ def rename_topic(db: Session, user_id: UUID, topic_id: UUID, name: str) -> Topic
 
 
 def delete_subject(db: Session, user_id: UUID, subject_id: UUID) -> None:
-    db.delete(get_subject(db, user_id, subject_id))
-    db.commit()
+    subject = get_subject(db, user_id, subject_id)
+    db.delete(subject)
+    _commit_unless_used(db, subject.name)
 
 
 def delete_topic(db: Session, user_id: UUID, topic_id: UUID) -> None:
-    db.delete(get_topic(db, user_id, topic_id))
-    db.commit()
+    topic = get_topic(db, user_id, topic_id)
+    db.delete(topic)
+    _commit_unless_used(db, topic.name)
 
 
 def _next(last_position: int | None) -> int:
     return 0 if last_position is None else last_position + 1
+
+
+def _commit_unless_used(db: Session, name: str) -> None:
+    """The database refuses to delete a subject or topic that study sessions still use."""
+    try:
+        db.commit()
+    except IntegrityError as error:
+        db.rollback()
+        raise ConflictError(
+            f'"{name}" has study sessions. Move them to another subject or delete them first.'
+        ) from error
 
 
 def _commit_unique(db: Session, duplicate_message: str) -> None:

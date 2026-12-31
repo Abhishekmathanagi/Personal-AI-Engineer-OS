@@ -13,7 +13,10 @@ from app.core.config import get_settings
 def get_engine() -> Engine:
     # pool_pre_ping replaces connections that died, for example after a database restart.
     return create_engine(
-        get_settings().database_url, pool_pre_ping=True, connect_args={"connect_timeout": 5}
+        get_settings().database_url,
+        pool_pre_ping=True,
+        # Always UTC, so times don't depend on the computer the database runs on.
+        connect_args={"connect_timeout": 5, "options": "-c timezone=UTC"},
     )
 
 
