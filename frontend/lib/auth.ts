@@ -5,7 +5,9 @@ import { createClient } from "@/lib/supabase/client";
 
 export const NOTICES = {
   expired: "Your session has ended. Sign in again.",
-  "bad-link": "That link has expired or was already used. Request a new one.",
+  confirmed: "Your email is confirmed. Sign in to continue.",
+  "bad-link": "That link has expired or was already used. Try signing in, or request a new link.",
+  "wrong-browser": "Open the reset link in the browser where you asked for it, or request a new one.",
 } as const;
 export type Notice = keyof typeof NOTICES;
 
@@ -20,7 +22,8 @@ export async function signOut(notice?: Notice): Promise<void> {
 
 const AUTH_MESSAGES: Record<string, string> = {
   invalid_credentials: "Wrong email or password.",
-  email_not_confirmed: "Confirm your email first. Check your inbox for the link.",
+  email_not_confirmed: 
+    "Confirm your email first. To get a new link, create the account again with this email.",
   user_already_exists: "That email already has an account. Sign in instead.",
   email_exists: "That email already has an account. Sign in instead.",
   same_password: "Choose a password you haven't used here before.",

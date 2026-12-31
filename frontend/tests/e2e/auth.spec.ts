@@ -4,6 +4,7 @@ import { SUPABASE_PORT } from "../../playwright.config";
 import { fillLogin, newEmail, PASSWORD, signOut, signUp } from "./helpers";
 
 async function openEmailLink(page: Page, email: string) {
+  // The click goes to Supabase, which confirms the email and sends the browser back here.
   const query = `email=${encodeURIComponent(email)}`;
   const response = await page.request.get(
     `http://localhost:${SUPABASE_PORT}/test/email-link?${query}`,
@@ -67,6 +68,35 @@ test("an emailed link confirms a new account, once", async ({ page }) => {
   await signOut(page);
   await page.goto(link);
   await expect(page.getByText("That link has expired or was already used.")).toBeVisible();
+});
+
+test("a link opened in another browser still confirms the account", async ({ page, browser }) => {
+  const email = newEmail("+confirm");
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Create an account" }).click();
+  await fillLogin(page, email);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+
+  const otherBrowser = await (await browser.newContext()).newPage();
+  await openEmailLink(otherBrowser, email);
+  await expect(otherBrowser.getByText("Your email is confirmed. Sign in to continue.")).toBeVisible();
+  await fillLogin(otherBrowser, email);
+  await otherBrowser.getByRole("button", { name: "Sign in" }).click();
+  await expect(otherBrowser).toHaveURL("/dashboard");
+});
+
+test("a reset link opened in another browser says what to do", async ({ page, browser }) => {
+  const email = await signUp(page);
+  await signOut(page);
+  await page.getByRole("button", { name: "Forgot password?" }).click();
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+
+  const otherBrowser = await (await browser.newContext()).newPage();
+  await openEmailLink(otherBrowser, email);
+  await expect(otherBrowser.getByText("in the browser where you asked for it")).toBeVisible();
 });
 
 test("a forgotten password can be replaced", async ({ page }) => {

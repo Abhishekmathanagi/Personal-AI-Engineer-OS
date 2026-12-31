@@ -1,9 +1,10 @@
 export const LOGIN_PATH = "/login";
 export const HOME_PATH = "/dashboard";
+export const UPDATE_PASSWORD_PATH = "/update-password";
 
 /** Pages that work without signing in. They are also shown without the sidebar. */
 const PUBLIC_PATHS = [LOGIN_PATH, "/auth/confirm"];
-const PATHS_WITHOUT_SHELL = [LOGIN_PATH, "/update-password"];
+const PATHS_WITHOUT_SHELL = [LOGIN_PATH, UPDATE_PASSWORD_PATH];
 
 export const isPublicPath = (pathname: string) => PUBLIC_PATHS.includes(pathname);
 export const hasShell = (pathname: string) => !PATHS_WITHOUT_SHELL.includes(pathname);

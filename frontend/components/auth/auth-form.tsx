@@ -12,7 +12,7 @@ import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authErrorMessage, isNotice, NOTICES } from "@/lib/auth";
-import { safeNextPath } from "@/lib/routes";
+import { safeNextPath, UPDATE_PASSWORD_PATH } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/client";
 
 type Mode = "sign-in" | "sign-up" | "reset";
@@ -69,7 +69,7 @@ export function AuthForm() {
   async function onSubmit({ email, password }: FormValues) {
     const { auth } = createClient();
     if (mode === "reset") {
-      const redirectTo = confirmUrl("/update-password");
+      const redirectTo = confirmUrl(UPDATE_PASSWORD_PATH);
       const { error } = await auth.resetPasswordForEmail(email, { redirectTo });
       if (error) return setError("root", { message: authErrorMessage(error) });
       return setSentTo(email);

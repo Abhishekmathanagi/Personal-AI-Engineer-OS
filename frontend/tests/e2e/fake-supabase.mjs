@@ -10,7 +10,7 @@ const KEY = { ...publicKey.export({ format: "jwk" }), kid: "e2e", alg: "ES256", 
 
 const users = new Map(); // email -> { id, email, password, confirmed }
 const refreshTokens = new Map(); // token -> email
-const links = new Map(); // email -> { code, challenge, url }
+const links = new Map(); // token in the email -> { email, code, challenge, redirectTo, used }
 
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const now = () => Math.floor(Date.now() / 1000);
@@ -32,10 +32,7 @@ function session(user) {
 }
 
 function emailLink(email, body, params) {
-  const code = randomUUID();
-  const url = new URL(params.get("redirect_to"));
-  url.searchParams.set("code", code);
-  links.set(email, { code, challenge: body.code_challenge, url: url.href });
+  links.set(randomUUID(), { email, code: randomUUID(), challenge: body.code_challenge, redirectTo: params.get("redirect_to"), used: false });
 }
 
 const fail = (status, error_code, msg) => [status, { code: status, error_code, msg }];
@@ -66,13 +63,24 @@ const routes = {
       const user = users.get(refreshTokens.get(body.refresh_token));
       return user ? [200, session(user)] : fail(400, "refresh_token_not_found", "Invalid Refresh Token");
     }
-    const [email, link] = [...links].find(([, item]) => item.code === body.auth_code) ?? [];
+    const link = [...links.values()].find((item) => item.code === body.auth_code);
     const challenge = createHash("sha256").update(body.code_verifier ?? "").digest("base64url");
     if (!link || link.challenge !== challenge) return fail(400, "bad_code_verifier", "Bad code");
-    links.delete(email);
-    const user = users.get(email);
-    user.confirmed = true;
-    return [200, session(user)];
+    return [200, session(users.get(link.email))];
+  },
+  // Like the real one, this confirms the email before sending the person back to the app.
+  "GET /auth/v1/verify": (_body, params) => {
+    const link = links.get(params.get("token"));
+    const url = new URL(link.redirectTo);
+    if (link.used) {
+      url.searchParams.set("error", "access_denied");
+      url.searchParams.set("error_code", "otp_expired");
+    } else {
+      link.used = true;
+      users.get(link.email).confirmed = true;
+      url.searchParams.set("code", link.code);
+    }
+    return [302, undefined, { Location: url.href }];
   },
   "PUT /auth/v1/user": (body, _params, token) => {
     const { email } = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString());
@@ -80,7 +88,10 @@ const routes = {
     return [200, publicUser(users.get(email))];
   },
   "POST /auth/v1/logout": () => [204],
-  "GET /test/email-link": (_body, params) => [200, { url: links.get(params.get("email"))?.url ?? null }],
+  "GET /test/email-link": (_body, params) => {
+    const [token] = [...links].findLast(([, link]) => link.email === params.get("email"));
+    return [200, { url: `${ISSUER}/verify?token=${token}` }];
+  },
 };
 
 createServer(async (request, response) => {
@@ -94,7 +105,7 @@ createServer(async (request, response) => {
   const body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString()) : {};
   const route = routes[`${request.method} ${url.pathname}`];
   const token = request.headers.authorization?.split(" ")[1] ?? "";
-  const [status, payload] = route ? route(body, url.searchParams, token) : [404, { msg: "Not found" }];
-  response.writeHead(status, { "Content-Type": "application/json" });
+  const [status, payload, headers] = route ? route(body, url.searchParams, token) : [404, { msg: "Not found" }];
+  response.writeHead(status, { "Content-Type": "application/json", ...headers });
   response.end(payload && JSON.stringify(payload));
 }).listen(PORT);

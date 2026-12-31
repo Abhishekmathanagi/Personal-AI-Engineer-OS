@@ -33,7 +33,7 @@ You need Node.js 24, Python 3.12, PostgreSQL and a free [Supabase](https://supab
 
 1. Run `cp .env.example .env`.
 2. In Supabase, press **Connect** and copy the project URL and publishable key into `.env`.
-3. In Supabase, open **Authentication → URL Configuration** and add `http://localhost:3000/**` to the redirect URLs. Email links need this.
+3. In Supabase, open **Authentication → URL Configuration** and check that the **Site URL** is `http://localhost:3000`. This is the default, and email links need it.
 
 ## Run it
 
