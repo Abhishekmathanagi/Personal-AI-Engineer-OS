@@ -8,7 +8,7 @@ import { apiAs, fillLogin, signUp } from "./helpers";
 const SEARCH = "Search your work, pages and actions…";
 
 async function openPalette(page: Page) {
-  await page.getByRole("button", { name: "Open command palette" }).click();
+  await page.getByRole("button", { name: "Search or jump to…" }).click();
   return page.getByPlaceholder(SEARCH);
 }
 
@@ -61,12 +61,12 @@ test("analytics follow the chosen period", async ({ page }) => {
   const time = stat(page, "Study time");
   await expect(time).toContainText("1h 30m");
   await expect(time).toContainText("Same as the 30 days before");
-  await page.getByRole("tab", { name: "7 days", exact: true }).click();
+  await page.getByRole("radio", { name: "7 days", exact: true }).click();
   await expect(time).toContainText("1h more than the 7 days before");
-  await page.getByRole("tab", { name: "90 days" }).click();
+  await page.getByRole("radio", { name: "90 days" }).click();
   await expect(time).toContainText("3h");
 
-  await page.getByRole("tab", { name: "Custom" }).click();
+  await page.getByRole("radio", { name: "Custom" }).click();
   await page.getByLabel("From date").fill(addDays(today, -21));
   await page.getByLabel("To date").fill(addDays(today, -22));
   await expect(page.getByText("The start date is after the end date.")).toBeVisible();
@@ -168,9 +168,10 @@ test("quick actions open the right form", async ({ page }) => {
   await signUp(page);
   await (await openPalette(page)).fill("add app");
   await page.getByRole("option", { name: "Add application" }).click();
-  await expect(page.getByRole("dialog", { name: "New application" })).toBeVisible();
+  const form = page.getByRole("dialog", { name: "New application" });
+  await expect(form).toBeVisible();
   await page.getByRole("button", { name: "Cancel" }).click();
-  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(form).toBeHidden();
   await expect(page).toHaveURL("/applications"); // a refresh won't open it again
 });
 

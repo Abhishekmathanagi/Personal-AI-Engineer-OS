@@ -2,19 +2,20 @@
 
 import { useState } from "react";
 
+import { Choices } from "@/components/shared/choices";
 import { Panel } from "@/components/shared/panel";
 import { QueryState } from "@/components/shared/query-state";
 import { StudyChart } from "@/components/study/study-chart";
 import { SubjectBreakdown } from "@/components/study/subject-breakdown";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useStudySummary } from "@/hooks/use-study";
 import { formatDuration } from "@/lib/duration";
 import type { Subject } from "@/types/api";
 
-const RANGES = [7, 30, 90];
+const RANGES = { "7": "7 days", "30": "30 days", "90": "90 days" };
 
 export function StudyAnalytics({ subjects }: { subjects: Subject[] }) {
-  const [days, setDays] = useState(7);
+  const [range, setRange] = useState<keyof typeof RANGES>("7");
+  const days = Number(range);
   const query = useStudySummary({ days });
 
   return (
@@ -25,15 +26,7 @@ export function StudyAnalytics({ subjects }: { subjects: Subject[] }) {
             title="Study time"
             className="lg:col-span-2"
             actions={
-              <Tabs value={String(days)} onValueChange={(value) => setDays(Number(value))}>
-                <TabsList aria-label="Period">
-                  {RANGES.map((range) => (
-                    <TabsTrigger key={range} value={String(range)} className="px-3">
-                      {range} days
-                    </TabsTrigger>
-                  ))}
-                </TabsList>
-              </Tabs>
+              <Choices label="Period" options={RANGES} value={range} onChange={setRange} />
             }
           >
             <dl className="mb-5 flex flex-wrap gap-x-10 gap-y-3">

@@ -1,36 +1,35 @@
 # Personal AI Engineer OS
 
-A personal workspace for managing an AI engineering career: study time, skills, projects, job applications and an AI assistant.
+One workspace for an AI engineering career: study time, goals, skills, projects, job applications, and an AI assistant that answers from your own data.
 
-## Status
+![The dashboard with today's goals, study time and streak](docs/images/dashboard.png)
 
-Phases 1 to 6 of 7 are built.
+Built with Next.js, FastAPI, PostgreSQL and LangGraph. It is tested from the database to the browser.
 
-What works today:
+## What it does
 
 - **Goals:** plan by day, with priority, category and time estimate. See them as lists or a calendar, and write a daily review.
-- **Study tracker:** a timer that survives a refresh, notes saved as you type, sessions added by hand, searchable history and charts by subject.
+- **Study tracker:** a timer that survives a refresh, notes saved as you type, searchable history and charts by subject.
 - **Skills:** five levels, and you can only move up with evidence. See the gap to your target, and what needs practice.
 - **Projects:** a task board you can drag, milestones, deadlines, links and progress counted from finished tasks.
-- **Job applications:** a board from saved to offer, interviews, follow-ups, search, and which resume version gets interviews.
-- **Dashboard:** today's focus, study time, streak, active projects, upcoming interviews and a year of activity, all worked out from your own data.
-- **DSA problems:** log what you tried, and see which topics and difficulties need work.
-- **Analytics:** learning, DSA, projects and job search over any period, next to the period before.
-- **Weekly report:** what you finished, what blocked you and what to do next, with a PDF version.
-- **AI career assistant:** answers questions from your own data, shows what it read, and keeps facts apart from estimates. It can suggest goals and projects, but only you can add them.
-- **Reminders and search:** a bell for what is due, and `Cmd+K` to find anything you saved.
-- **Your data:** download everything as one file, or delete it.
-- **Account:** sign-up, sign-in, profile, timezone, and your own subjects and topics.
+- **Job applications:** a board from saved to offer, interviews, follow-ups, and which resume version gets interviews.
+- **Coding problems:** log what you tried, and see which topics and difficulties need work.
+- **Analytics and weekly report:** any period next to the one before, and a report you can save as PDF.
+- **AI career assistant:** reads your data with an agent, shows what it read, and keeps facts apart from estimates. It can suggest goals and projects, but only you can add them.
+- **Everywhere:** `Cmd+K` search, reminders, dark and light mode, phone layout, data export and account deletion.
 
-| Phase | What it adds | Status |
-|---|---|---|
-| 1 | App shell, theme, navigation, command palette | Built |
-| 2 | FastAPI, PostgreSQL, login | Built |
-| 3 | Goals, daily review, study timer, dashboard | Built |
-| 4 | Skills, projects, job applications | Built |
-| 5 | Analytics, reports, notifications, search | Built |
-| 6 | AI career assistant | Built |
-| 7 | Full testing, documentation, deployment setup | Next |
+Every number comes from your own data. When there is too little of it, the app says so instead of showing a percentage that means nothing.
+
+## Screenshots
+
+The data in these pictures is made up. The assistant's answers come from the test model.
+
+| | |
+|---|---|
+| ![Analytics with study time by day](docs/images/analytics.png) **Analytics** | ![An answer with facts and an estimate](docs/images/assistant.png) **AI assistant** |
+| ![A project with its task board](docs/images/project.png) **Projects** | ![Job applications on a board](docs/images/applications.png) **Job applications** |
+
+<img src="docs/images/phone.png" alt="The dashboard on a phone, in light mode" width="260">
 
 ## How it fits together
 
@@ -43,6 +42,14 @@ flowchart LR
   API --> DB[("PostgreSQL")]
   API -- "question + the data it needs" --> OpenAI["OpenAI"]
 ```
+
+Three choices worth a look:
+
+- **The AI can't change anything.** It has no tool that writes. A suggestion becomes a goal only when you press **Add**, and normal code does the saving.
+- **The user comes only from the checked token.** Tests try to read and change another person's data for each kind of item.
+- **Totals are never stored.** The dashboard, reports and reminders are worked out when you look, so they can't be out of date.
+
+More in [docs/architecture.md](docs/architecture.md).
 
 ## Set up once
 
@@ -86,6 +93,19 @@ npm run test:e2e    # needs Google Chrome
 ```
 
 The browser tests run the real frontend, backend and database. Only Supabase and OpenAI are replaced, by small stand-ins, so the tests are free.
+
+The browser tests include one full journey through the app, and an accessibility check of every page in four layouts.
+
+## Documentation
+
+| Page | What is in it |
+|---|---|
+| [Architecture](docs/architecture.md) | How the parts work together, and why |
+| [Database](docs/database-schema.md) | Every table and how they connect |
+| [API](docs/api-documentation.md) | Every endpoint, with errors and examples |
+| [Deployment](docs/deployment.md) | How to put it online, or run it with Docker |
+| [Roadmap](docs/development-roadmap.md) | What is done, known limits and ideas |
+| [Learning guides](docs/learning) | One for each phase, with exercises and interview questions |
 
 ## Folders
 

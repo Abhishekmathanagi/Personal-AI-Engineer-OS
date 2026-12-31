@@ -133,6 +133,7 @@ function PipelineBoard({ filters }: { filters: SharedFilters }) {
     <QueryState query={query} errorTitle="Your board didn't load" skeletonClassName="h-72">
       {({ items, total }) => (
         <>
+          <h2 className="sr-only">Applications by stage</h2>
           <Board
             label="Application board"
             columns={APPLICATION_STATUSES}
