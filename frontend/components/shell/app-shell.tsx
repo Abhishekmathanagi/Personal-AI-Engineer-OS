@@ -1,14 +1,22 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { CommandPalette } from "@/components/shell/command-palette";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { Sidebar } from "@/components/shell/sidebar";
+import { TimezoneSync } from "@/components/shell/timezone-sync";
 import { TopBar } from "@/components/shell/top-bar";
 import { useSidebarCollapsed } from "@/hooks/use-sidebar-collapsed";
+import { hasShell } from "@/lib/routes";
 
+/** Adds the sidebar and top bar, except on pages such as login. */
 export function AppShell({ children }: { children: React.ReactNode }) {
+  return hasShell(usePathname()) ? <Workspace>{children}</Workspace> : children;
+}
+
+function Workspace({ children }: { children: React.ReactNode }) {
   const [collapsed, toggleSidebar] = useSidebarCollapsed();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -37,6 +45,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Skip to content
       </a>
+      <TimezoneSync />
       <Sidebar collapsed={collapsed} onToggle={toggleSidebar} />
       <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} />
       <div className="flex min-w-0 flex-1 flex-col">

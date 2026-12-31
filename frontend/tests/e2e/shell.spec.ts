@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 
 import { NAV_ITEMS } from "../../lib/navigation";
+import { signUp } from "./helpers";
 
-test.beforeEach(({ page }) => {
+test.beforeEach(async ({ page }) => {
   page.on("pageerror", (error) => {
     throw error;
   });
+  await signUp(page);
 });
 
 test("home opens the dashboard", async ({ page }) => {

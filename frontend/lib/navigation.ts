@@ -151,7 +151,7 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Settings,
         description: "Make the workspace yours.",
         phase: 5,
-        highlights: ["Profile and account", "Study goals and categories", "Data export"],
+        highlights: ["Notification preferences", "Study goals", "Data export"],
       },
     ],
   },
