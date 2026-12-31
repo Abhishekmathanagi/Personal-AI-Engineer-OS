@@ -18,12 +18,11 @@ export class ApiError extends Error {
 
 type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
-/** Calls the backend as the signed-in person and checks the shape of the answer. */
-export async function api<Schema extends z.ZodType>(
+/** Calls the backend as the signed-in person. Anything but a good answer becomes an ApiError. */
+export async function request(
   path: string,
-  schema: Schema,
-  { method = "GET", body }: RequestOptions = {},
-): Promise<z.infer<Schema>> {
+  { method = "GET", body, signal }: RequestOptions & { signal: AbortSignal },
+): Promise<Response> {
   const { data } = await createClient().auth.getSession(); // renews an expired token
   let response: Response;
   try {
@@ -34,17 +33,28 @@ export async function api<Schema extends z.ZodType>(
         ...(body !== undefined && { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal: AbortSignal.timeout(TIMEOUT_MS),
+      signal,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error; // on purpose
     throw new ApiError("Can't reach the backend. Check that it is running.", 0);
   }
+  if (!response.ok) throw new ApiError(errorMessage(await readJson(response)), response.status);
+  return response;
+}
+
+/** Calls the backend and checks the shape of the answer. */
+export async function api<Schema extends z.ZodType>(
+  path: string,
+  schema: Schema,
+  options: RequestOptions = {},
+): Promise<z.infer<Schema>> {
+  const response = await request(path, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
   const payload: unknown = response.status === 204 ? undefined : await readJson(response);
-  if (!response.ok) throw new ApiError(errorMessage(payload), response.status);
 
   const result = schema.safeParse(payload);
   if (!result.success) {
-    console.error(`Unexpected response from ${method} ${path}`, result.error);
+    console.error(`Unexpected response from ${options.method ?? "GET"} ${path}`, result.error);
     throw new ApiError("The backend sent something unexpected.", response.status);
   }
   return result.data;

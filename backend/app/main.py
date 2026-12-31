@@ -7,6 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.api.routes import (
     applications,
+    assistant,
     dashboard,
     goals,
     health,
@@ -27,7 +28,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Personal AI Engineer OS API", version="0.5.0")
+    app = FastAPI(title="Personal AI Engineer OS API", version="0.6.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origin_list,
@@ -61,6 +62,7 @@ def create_app() -> FastAPI:
         dashboard,
         insights,
         workspace,
+        assistant,
     ):
         app.include_router(module.router, prefix="/api")
     return app

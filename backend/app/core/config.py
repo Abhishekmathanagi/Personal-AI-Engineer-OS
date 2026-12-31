@@ -2,8 +2,9 @@
 
 from functools import lru_cache
 from pathlib import Path
+from typing import Literal
 
-from pydantic import AliasChoices, Field, field_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -18,6 +19,20 @@ class Settings(BaseSettings):
         default="", validation_alias=AliasChoices("SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_URL")
     )
     cors_origins: str = "http://localhost:3000"
+
+    # The assistant. Without a key, the rest of the app works and the chat explains what is missing.
+    openai_api_key: SecretStr = SecretStr("")
+    openai_base_url: str | None = None  # only the tests change this
+    openai_model: str = "gpt-6-luna"
+    openai_reasoning_effort: Literal["none", "low", "medium", "high"] = "low"
+    openai_max_output_tokens: int = 4000  # includes the model's hidden reasoning
+    openai_timeout_seconds: float = 60  # for one call
+    openai_max_retries: int = 2
+    assistant_max_steps: int = 5  # calls to the model for one question
+    assistant_max_seconds: float = 150  # for one question
+    assistant_questions_per_hour: int = 20
+    assistant_questions_per_day: int = 60
+    assistant_history_messages: int = 12  # how much of the conversation the model sees again
 
     @field_validator("database_url")
     @classmethod

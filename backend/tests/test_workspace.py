@@ -4,12 +4,15 @@ from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
+from langchain_core.messages import AIMessage
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models import Base, User
 from tests.conftest import Clock, Headers
+from tests.fake_model import FakeModel, use
 from tests.test_applications import add_application
+from tests.test_assistant import GOAL, ask
 from tests.test_goals import add_goal
 from tests.test_problems import add_problem
 from tests.test_projects import add_project
@@ -104,7 +107,7 @@ def test_search_finds_everything(
 
 
 @pytest.fixture
-def full_account(client: TestClient, me: Headers, clock: Clock) -> Headers:
+def full_account(client: TestClient, me: Headers, clock: Clock, model: FakeModel) -> Headers:
     """At least one row in every table."""
     goal = add_goal(client, me, "g", "2026-03-11")
     key = notifications(client, me)[0]["key"]
@@ -122,6 +125,8 @@ def full_account(client: TestClient, me: Headers, clock: Clock) -> Headers:
     client.patch(f"/api/skills/{skill}", headers=me, json={"level": 2})
     job = add_application(client, me, status="applied")
     add_interview(client, me, job, "2026-03-12T10:00:00+05:30")
+    model.will(use(("suggest_goal", GOAL)), AIMessage("One idea."))
+    ask(client, me)
     return me
 
 

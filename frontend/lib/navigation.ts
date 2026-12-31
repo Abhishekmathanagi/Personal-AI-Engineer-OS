@@ -17,8 +17,6 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   description: string;
-  /** What the page doesn't do yet. Remove this once the features exist. */
-  planned?: { phase: number; features: string[] };
 };
 
 export type NavGroup = { label: string; items: NavItem[] };
@@ -96,7 +94,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/assistant",
         icon: Sparkles,
         description: "Ask questions about your own progress and next steps.",
-        planned: { phase: 6, features: ["Daily plans from your real goals", "Skill gap analysis", "Asks before changing anything"] },
       },
       {
         title: "Settings",
