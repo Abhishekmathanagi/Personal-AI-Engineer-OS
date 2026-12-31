@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import { MonthCalendar } from "@/components/shared/month-calendar";
@@ -23,6 +24,7 @@ type OnEdit = (session: Session) => void;
 
 export function StudyHistory({ subjects, today }: { subjects: Subject[]; today: Day }) {
   const [dialog, setDialog] = useState<SessionDialogMode | null>(null);
+  const linkedSearch = useSearchParams().get("search") ?? ""; // from the global search
   const onEdit: OnEdit = (session) => setDialog({ kind: "edit", session });
 
   return (
@@ -45,7 +47,12 @@ export function StudyHistory({ subjects, today }: { subjects: Subject[]; today: 
           </TabsTrigger>
         </TabsList>
         <TabsContent value="table">
-          <HistoryList subjects={subjects} onEdit={onEdit} />
+          <HistoryList
+            key={linkedSearch}
+            initialSearch={linkedSearch}
+            subjects={subjects}
+            onEdit={onEdit}
+          />
         </TabsContent>
         <TabsContent value="calendar">
           <HistoryCalendar today={today} onEdit={onEdit} />
@@ -56,8 +63,10 @@ export function StudyHistory({ subjects, today }: { subjects: Subject[]; today: 
   );
 }
 
-function HistoryList({ subjects, onEdit }: { subjects: Subject[]; onEdit: OnEdit }) {
-  const [filters, setFilters] = useState<SessionFilters>({});
+type HistoryListProps = { initialSearch: string; subjects: Subject[]; onEdit: OnEdit };
+
+function HistoryList({ initialSearch, subjects, onEdit }: HistoryListProps) {
+  const [filters, setFilters] = useState<SessionFilters>({ search: initialSearch });
   const [page, setPage] = useState(0);
   const settled = useDebounced(filters);
   const query = useSessions({ ...settled, limit: PAGE_SIZE, offset: page * PAGE_SIZE });

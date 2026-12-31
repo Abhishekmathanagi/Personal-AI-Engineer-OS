@@ -1,7 +1,8 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useDataMutation } from "@/hooks/use-data-mutation";
 import { api, withQuery } from "@/lib/api/client";
 import type { Day } from "@/lib/dates";
@@ -28,7 +29,7 @@ export type SessionInput = TimerStart &
 // --- Timer ---
 
 export function useTimer() {
-  return useQuery({
+  return useApiQuery({
     queryKey: TIMER_KEY,
     queryFn: () => api("/study/timer", timerSchema.nullable()),
   });
@@ -87,7 +88,7 @@ export type SessionFilters = {
 };
 
 export function useSessions(filters: SessionFilters) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["sessions", filters],
     queryFn: () => api(withQuery("/study/sessions", filters), sessionPageSchema),
     placeholderData: keepPreviousData,
@@ -95,7 +96,7 @@ export function useSessions(filters: SessionFilters) {
 }
 
 export function useStudySummary(filters: { days: number; end?: Day }) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["study-summary", filters],
     queryFn: () => api(withQuery("/study/summary", filters), studySummarySchema),
     placeholderData: keepPreviousData,

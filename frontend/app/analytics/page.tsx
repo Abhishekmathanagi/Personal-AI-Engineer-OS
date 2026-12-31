@@ -1,9 +1,15 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 
-import { ModulePreview } from "@/components/shared/module-preview";
+import { AnalyticsPage } from "@/components/analytics/analytics-page";
+import { PageSkeleton } from "@/components/shared/page-skeleton";
 
 export const metadata: Metadata = { title: "Analytics" };
 
-export default function AnalyticsPage() {
-  return <ModulePreview href="/analytics" />;
+export default function Page() {
+  return (
+    <Suspense fallback={<PageSkeleton />}>
+      <AnalyticsPage />
+    </Suspense>
+  );
 }

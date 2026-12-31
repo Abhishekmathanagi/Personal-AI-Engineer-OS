@@ -1,4 +1,4 @@
-import { addDays, formatDay, type Day } from "@/lib/dates";
+import { bucketDays, type Day } from "@/lib/dates";
 import type { DaySeconds, SessionType, Subject } from "@/types/api";
 
 export const SESSION_TYPES: Record<SessionType, string> = {
@@ -43,24 +43,12 @@ export function chartRows(
   start: Day,
   end: Day,
 ): ChartRow[] {
-  const allDays: Day[] = [];
-  for (let day = start; day <= end; day = addDays(day, 1)) allDays.push(day);
-  const size = allDays.length > 31 ? 7 : 1;
-
-  const rows: ChartRow[] = [];
   const rowOf = new Map<Day, ChartRow>();
-  // Counted back from the end, so the newest bar is always a full week.
-  for (let last = allDays.length; last > 0; last -= size) {
-    const group = allDays.slice(Math.max(last - size, 0), last);
-    const short = { day: "numeric", month: "short" } as const;
-    const label =
-      size === 1
-        ? formatDay(group[0], allDays.length <= 7 ? { weekday: "short" } : short)
-        : formatDay(group[0], short);
-    const row = { label, hours: {} };
-    rows.unshift(row);
+  const rows = bucketDays(start, end).map(({ label, days: group }) => {
+    const row: ChartRow = { label, hours: {} };
     group.forEach((day) => rowOf.set(day, row));
-  }
+    return row;
+  });
   for (const { date, subject_id, seconds } of days) {
     const row = rowOf.get(date);
     if (!row) continue;

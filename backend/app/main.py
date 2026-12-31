@@ -10,12 +10,15 @@ from app.api.routes import (
     dashboard,
     goals,
     health,
+    insights,
     me,
+    problems,
     projects,
     reviews,
     skills,
     study,
     subjects,
+    workspace,
 )
 from app.core.config import get_settings
 from app.core.errors import AppError
@@ -24,7 +27,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Personal AI Engineer OS API", version="0.4.0")
+    app = FastAPI(title="Personal AI Engineer OS API", version="0.5.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origin_list,
@@ -54,7 +57,10 @@ def create_app() -> FastAPI:
         skills,
         projects,
         applications,
+        problems,
         dashboard,
+        insights,
+        workspace,
     ):
         app.include_router(module.router, prefix="/api")
     return app

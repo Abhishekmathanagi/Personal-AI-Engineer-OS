@@ -12,6 +12,7 @@ import { SkillDialog } from "@/components/skills/skill-dialog";
 import { SkillsOverview } from "@/components/skills/skills-overview";
 import { Button } from "@/components/ui/button";
 import { NativeSelect } from "@/components/ui/native-select";
+import { useAddDialog } from "@/hooks/use-add-dialog";
 import { useSkills } from "@/hooks/use-skills";
 import { formatDay } from "@/lib/dates";
 import { getNavItem } from "@/lib/navigation";
@@ -21,9 +22,9 @@ import type { Skill, SkillCategory } from "@/types/api";
 export function SkillsPage() {
   const { title, description } = getNavItem("/skills");
   const query = useSkills();
-  const [adding, setAdding] = useState(false);
+  const addDialog = useAddDialog();
   const addButton = (
-    <Button onClick={() => setAdding(true)}>
+    <Button onClick={addDialog.show}>
       <Plus aria-hidden />
       Add skill
     </Button>
@@ -49,7 +50,7 @@ export function SkillsPage() {
           )
         }
       </QueryState>
-      <SkillDialog open={adding} onClose={() => setAdding(false)} />
+      <SkillDialog open={addDialog.open} onClose={addDialog.close} />
     </>
   );
 }

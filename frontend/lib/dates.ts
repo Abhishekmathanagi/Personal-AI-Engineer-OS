@@ -31,6 +31,25 @@ export function formatDay(day: Day, options?: Intl.DateTimeFormatOptions): strin
   );
 }
 
+export type Bucket = { label: string; days: Day[] };
+
+/** The bars of a chart: one per day, or one per week when there are too many days to read. */
+export function bucketDays(start: Day, end: Day): Bucket[] {
+  const days: Day[] = [];
+  for (let day = start; day <= end; day = addDays(day, 1)) days.push(day);
+  const size = days.length > 31 ? 7 : 1;
+  const format: Intl.DateTimeFormatOptions =
+    days.length <= 7 ? { weekday: "short" } : { day: "numeric", month: "short" };
+
+  const buckets: Bucket[] = [];
+  // Counted back from the end, so the newest bar is always a full week.
+  for (let last = days.length; last > 0; last -= size) {
+    const group = days.slice(Math.max(last - size, 0), last);
+    buckets.unshift({ label: formatDay(group[0], format), days: group });
+  }
+  return buckets;
+}
+
 export function relativeDay(day: Day, today: Day): string {
   if (day === today) return "Today";
   if (day === addDays(today, 1)) return "Tomorrow";

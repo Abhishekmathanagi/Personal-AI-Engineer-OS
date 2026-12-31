@@ -47,7 +47,7 @@ def calculate_streaks(active_days: Iterable[date], today: date) -> tuple[int, in
 
 def build_dashboard(db: Session, user: User) -> Dashboard:
     today = today_for(user)
-    activity = _activity_by_day(db, user, today)
+    activity = activity_by_day(db, user, today)
     by_date = {item.date: item.study_seconds for item in activity}
 
     def studied(first_day_ago: int, last_day_ago: int) -> int:
@@ -83,7 +83,7 @@ def build_dashboard(db: Session, user: User) -> Dashboard:
     )
 
 
-def _activity_by_day(db: Session, user: User, today: date) -> list[ActivityDay]:
+def activity_by_day(db: Session, user: User, today: date) -> list[ActivityDay]:
     """Every day with a finished study session or a completed goal."""
     day = study_day(user)
     study: dict[date, int] = {

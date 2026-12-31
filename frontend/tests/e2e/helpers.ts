@@ -16,8 +16,13 @@ export async function signUp(page: Page, email = newEmail()): Promise<string> {
   await page.goto("/login");
   await page.getByRole("button", { name: "Create an account" }).click();
   await fillLogin(page, email);
+  // "Today" follows UTC until the first visit has saved the timezone.
+  const timezoneSaved = page.waitForResponse(
+    (response) => response.request().method() === "PATCH" && response.url().endsWith("/api/me"),
+  );
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page).toHaveURL("/dashboard");
+  await timezoneSaved;
   return email;
 }
 

@@ -21,6 +21,8 @@ def test_first_visit_creates_one_profile_with_default_subjects(
             "email": "person@example.com",
             "display_name": "",
             "timezone": None,
+            "daily_study_minutes": None,
+            "muted_notifications": [],
         }
     assert db.scalar(select(func.count()).select_from(User).where(User.id == user_id)) == 1
     names = db.scalars(
@@ -47,6 +49,8 @@ def test_update_changes_only_the_fields_sent(
         {"display_name": "x" * 81},
         {"id": str(uuid4())},
         {"email": "someone@else.com"},
+        {"daily_study_minutes": 0},
+        {"muted_notifications": ["everything"]},
     ],
 )
 def test_bad_updates_are_rejected(

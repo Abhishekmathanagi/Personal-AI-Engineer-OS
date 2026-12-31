@@ -1,19 +1,20 @@
 from datetime import date
 from uuid import UUID
 
-from sqlalchemy import ColumnElement, Select, and_, func, or_, select
+from sqlalchemy import ColumnElement, Select, and_, or_, select
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.core.clock import timezone_of, today_for
+from app.core.clock import today_for
 from app.core.errors import NotFoundError
 from app.models import Goal, User
 from app.schemas.goal import GoalCreate, GoalUpdate, GoalView
+from app.services.common import local_day
 
 
 def completed_on(user: User) -> ColumnElement[date]:
     """The user's local date when a goal was finished."""
-    return func.date(func.timezone(timezone_of(user), Goal.completed_at))
+    return local_day(user, Goal.completed_at)
 
 
 def goals_for_today(user: User) -> ColumnElement[bool]:
@@ -63,6 +64,18 @@ def list_goals(
         query = _filter_by_view(query, user, view)
     query = query.order_by(Goal.due_date, Goal.priority.desc(), Goal.id)
     return list(db.scalars(query.limit(limit).offset(offset)))
+
+
+def goals_due_by(db: Session, user_id: UUID, day: date, *, limit: int) -> list[Goal]:
+    """Goals still open that are due on that day or earlier, most important first."""
+    return list(
+        db.scalars(
+            select(Goal)
+            .where(Goal.user_id == user_id, Goal.completed_at.is_(None), Goal.due_date <= day)
+            .order_by(Goal.priority.desc(), Goal.due_date, Goal.created_at)
+            .limit(limit)
+        )
+    )
 
 
 def get_goal(db: Session, user_id: UUID, goal_id: UUID) -> Goal:

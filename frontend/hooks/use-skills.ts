@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useDataMutation } from "@/hooks/use-data-mutation";
 import { api } from "@/lib/api/client";
 import type { Day } from "@/lib/dates";
@@ -21,11 +21,11 @@ type EvidenceInput = {
 };
 
 export function useSkills() {
-  return useQuery({ queryKey: ["skills"], queryFn: () => api("/skills", z.array(skillSchema)) });
+  return useApiQuery({ queryKey: ["skills"], queryFn: () => api("/skills", z.array(skillSchema)) });
 }
 
 export function useSkill(id: string, enabled: boolean) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["skills", id],
     queryFn: () => api(`/skills/${id}`, skillSchema),
     enabled,

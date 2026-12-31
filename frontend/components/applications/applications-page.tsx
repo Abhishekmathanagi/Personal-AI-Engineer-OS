@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAddDialog } from "@/hooks/use-add-dialog";
 import {
   useApplications,
   useApplicationStats,
@@ -30,9 +31,9 @@ import type { Application } from "@/types/api";
 export function ApplicationsPage() {
   const { title, description } = getNavItem("/applications");
   const query = useApplicationStats();
-  const [adding, setAdding] = useState(false);
+  const addDialog = useAddDialog();
   const addButton = (
-    <Button onClick={() => setAdding(true)}>
+    <Button onClick={addDialog.show}>
       <Plus aria-hidden />
       Add application
     </Button>
@@ -66,7 +67,7 @@ export function ApplicationsPage() {
           )
         }
       </QueryState>
-      <ApplicationDialog open={adding} onClose={() => setAdding(false)} />
+      <ApplicationDialog open={addDialog.open} onClose={addDialog.close} />
     </>
   );
 }

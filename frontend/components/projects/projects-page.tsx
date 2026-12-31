@@ -11,6 +11,7 @@ import { QueryState } from "@/components/shared/query-state";
 import { Stats } from "@/components/shared/stats";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAddDialog } from "@/hooks/use-add-dialog";
 import { useProjects, useProjectStats } from "@/hooks/use-projects";
 import { useToday } from "@/hooks/use-today";
 import { getNavItem } from "@/lib/navigation";
@@ -20,9 +21,9 @@ import type { Project } from "@/types/api";
 export function ProjectsPage() {
   const { title, description } = getNavItem("/projects");
   const query = useProjects();
-  const [adding, setAdding] = useState(false);
+  const addDialog = useAddDialog();
   const addButton = (
-    <Button onClick={() => setAdding(true)}>
+    <Button onClick={addDialog.show}>
       <Plus aria-hidden />
       Add project
     </Button>
@@ -48,7 +49,7 @@ export function ProjectsPage() {
           )
         }
       </QueryState>
-      <ProjectDialog open={adding} onClose={() => setAdding(false)} />
+      <ProjectDialog open={addDialog.open} onClose={addDialog.close} />
     </>
   );
 }

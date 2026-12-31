@@ -1,14 +1,19 @@
 import { z } from "zod";
 
+export const notificationKindSchema = z.enum(["goal", "project", "application", "streak"]);
+export type NotificationKind = z.infer<typeof notificationKindSchema>;
+
 /** What the backend sends. Checked when it arrives, so a mismatch is caught early. */
 export const userSchema = z.object({
   id: z.uuid(),
   email: z.string(),
   display_name: z.string(),
   timezone: z.string().nullable(),
+  daily_study_minutes: z.number().nullable(),
+  muted_notifications: z.array(notificationKindSchema),
 });
 export type User = z.infer<typeof userSchema>;
-export type UserUpdate = Partial<{ display_name: string; timezone: string }>;
+export type UserUpdate = Partial<Omit<User, "id" | "email" | "timezone"> & { timezone: string }>;
 
 export const topicSchema = z.object({ id: z.uuid(), name: z.string() });
 export type Topic = z.infer<typeof topicSchema>;
@@ -373,3 +378,148 @@ export const agendaItemSchema = z.object({
   at: time.nullable(),
 });
 export type AgendaItem = z.infer<typeof agendaItemSchema>;
+
+// --- Coding problems ---
+
+export const difficultySchema = z.enum(["easy", "medium", "hard"]);
+export type Difficulty = z.infer<typeof difficultySchema>;
+
+export const problemSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  url: z.string(),
+  topic: z.string(),
+  difficulty: difficultySchema,
+  attempts: z.number(),
+  solved: z.boolean(),
+  minutes: z.number().nullable(),
+  practiced_on: day,
+  notes: z.string(),
+});
+export type Problem = z.infer<typeof problemSchema>;
+
+export const problemPageSchema = z.object({
+  items: z.array(problemSchema),
+  total: z.number(),
+  solved: z.number(),
+  topics: z.array(z.string()),
+});
+
+// --- Analytics and reports ---
+
+const comparedSchema = z.object({ current: z.number(), previous: z.number() });
+export type Compared = z.infer<typeof comparedSchema>;
+const dayCountSchema = z.object({ date: day, count: z.number() });
+export type DayCount = z.infer<typeof dayCountSchema>;
+
+export const analyticsSchema = z.object({
+  start: day,
+  end: day,
+  days: z.number(),
+  learning: z.object({
+    seconds: comparedSchema,
+    active_days: z.number(),
+    days: z.array(daySecondsSchema),
+    top_topics: studySummarySchema.shape.top_topics,
+    goals_due: z.number(),
+    goals_due_done: z.number(),
+  }),
+  dsa: z.object({
+    solved: comparedSchema,
+    tried: z.number(),
+    attempts: z.number(),
+    accuracy: z.number().nullable(),
+    tried_needed_for_accuracy: z.number(),
+    difficulties: z.array(
+      z.object({ difficulty: difficultySchema, tried: z.number(), solved: z.number() }),
+    ),
+    topics: z.array(z.object({ topic: z.string(), tried: z.number(), solved: z.number() })),
+  }),
+  projects: z.object({
+    tasks_done: comparedSchema,
+    milestones_reached: z.number(),
+    completed: z.array(z.object({ id: z.uuid(), name: z.string(), completed_on: day })),
+    tasks_by_day: z.array(dayCountSchema),
+  }),
+  jobs: z.object({
+    sent: comparedSchema,
+    assessments: z.number(),
+    interviews: z.number(),
+    offers: z.number(),
+    rejections: z.number(),
+    sent_by_day: z.array(dayCountSchema),
+  }),
+});
+export type Analytics = z.infer<typeof analyticsSchema>;
+
+const priorityItemSchema = z.object({
+  kind: z.enum(["goal", "project", "application", "skill", "study"]),
+  id: z.uuid().nullable(),
+  title: z.string(),
+  reason: z.string(),
+});
+export type PriorityItem = z.infer<typeof priorityItemSchema>;
+
+export const weeklyReportSchema = z.object({
+  start: day,
+  end: day,
+  in_progress: z.boolean(),
+  study: studySummarySchema,
+  previous_seconds: z.number(),
+  goals_done: z.array(z.string()),
+  goals_due: z.number(),
+  goals_due_done: z.number(),
+  problems_tried: z.number(),
+  problems_solved: z.number(),
+  skills: z.array(
+    z.object({ id: z.uuid(), name: z.string(), from_level: z.number(), to_level: z.number() }),
+  ),
+  evidence: z.array(z.string()),
+  projects: z.array(
+    z.object({
+      id: z.uuid(),
+      name: z.string(),
+      completed: z.boolean(),
+      tasks: z.array(z.string()),
+      milestones: z.array(z.string()),
+    }),
+  ),
+  applications: z.array(z.object({ id: z.uuid(), company: z.string(), role: z.string() })),
+  moves: z.array(z.object({ company: z.string(), status: applicationStatusSchema })),
+  interviews: z.array(
+    z.object({
+      company: z.string(),
+      round_name: z.string(),
+      scheduled_at: time,
+      outcome: interviewOutcomeSchema,
+    }),
+  ),
+  blockers: z.array(z.object({ date: day, text: z.string() })),
+  priorities: z.array(priorityItemSchema),
+});
+export type WeeklyReport = z.infer<typeof weeklyReportSchema>;
+
+// --- Notifications and search ---
+
+export const notificationSchema = z.object({
+  key: z.string(),
+  kind: notificationKindSchema,
+  id: z.uuid().nullable(),
+  title: z.string(),
+  detail: z.string(),
+  day,
+  at: time.nullable(),
+  late: z.boolean(),
+  read: z.boolean(),
+});
+export type Notification = z.infer<typeof notificationSchema>;
+
+export const searchResultSchema = z.object({
+  kind: z.enum(["goal", "task", "skill", "project", "application", "session", "problem"]),
+  id: z.uuid(),
+  project_id: z.uuid().nullable(),
+  title: z.string(),
+  detail: z.string(),
+  day: day.nullable(),
+});
+export type SearchResult = z.infer<typeof searchResultSchema>;

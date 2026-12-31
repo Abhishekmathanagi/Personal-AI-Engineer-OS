@@ -1,6 +1,7 @@
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useDataMutation } from "@/hooks/use-data-mutation";
 import { api, withQuery } from "@/lib/api/client";
 import {
@@ -24,7 +25,7 @@ export type ApplicationFilters = {
 };
 
 export function useApplications(filters: ApplicationFilters) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["applications", filters],
     queryFn: () => api(withQuery("/applications", filters), applicationPageSchema),
     placeholderData: keepPreviousData,
@@ -32,21 +33,21 @@ export function useApplications(filters: ApplicationFilters) {
 }
 
 export function useApplicationStats() {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["applications", "stats"],
     queryFn: () => api("/applications/stats", applicationStatsSchema),
   });
 }
 
 export function useAgenda() {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["applications", "agenda"],
     queryFn: () => api("/applications/agenda", z.array(agendaItemSchema)),
   });
 }
 
 export function useApplication(id: string, enabled: boolean) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["applications", id],
     queryFn: () => api(`/applications/${id}`, applicationDetailSchema),
     enabled,

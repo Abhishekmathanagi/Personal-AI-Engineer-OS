@@ -4,7 +4,7 @@ A personal workspace for managing an AI engineering career: study time, skills, 
 
 ## Status
 
-Phases 1 to 4 of 7 are built. The other pages say which phase they arrive in.
+Phases 1 to 5 of 7 are built. The AI assistant page says which phase it arrives in.
 
 What works today:
 
@@ -14,6 +14,11 @@ What works today:
 - **Projects:** a task board you can drag, milestones, deadlines, links and progress counted from finished tasks.
 - **Job applications:** a board from saved to offer, interviews, follow-ups, search, and which resume version gets interviews.
 - **Dashboard:** today's focus, study time, streak, active projects, upcoming interviews and a year of activity, all worked out from your own data.
+- **DSA problems:** log what you tried, and see which topics and difficulties need work.
+- **Analytics:** learning, DSA, projects and job search over any period, next to the period before.
+- **Weekly report:** what you finished, what blocked you and what to do next, with a PDF version.
+- **Reminders and search:** a bell for what is due, and `Cmd+K` to find anything you saved.
+- **Your data:** download everything as one file, or delete it.
 - **Account:** sign-up, sign-in, profile, timezone, and your own subjects and topics.
 
 | Phase | What it adds | Status |
@@ -22,8 +27,8 @@ What works today:
 | 2 | FastAPI, PostgreSQL, login | Built |
 | 3 | Goals, daily review, study timer, dashboard | Built |
 | 4 | Skills, projects, job applications | Built |
-| 5 | Analytics, reports, notifications, search | Next |
-| 6 | AI career assistant | Planned |
+| 5 | Analytics, reports, notifications, search | Built |
+| 6 | AI career assistant | Next |
 | 7 | Full testing, documentation, deployment setup | Planned |
 
 ## How it fits together

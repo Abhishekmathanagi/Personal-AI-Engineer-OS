@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useDataMutation } from "@/hooks/use-data-mutation";
 import { api } from "@/lib/api/client";
 import { subjectSchema, topicSchema } from "@/types/api";
 
 export function useSubjects() {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["subjects"],
     queryFn: () => api("/subjects", z.array(subjectSchema)),
   });

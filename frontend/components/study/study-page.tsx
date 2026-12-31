@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { QueryState } from "@/components/shared/query-state";
 import { StudyAnalytics } from "@/components/study/study-analytics";
 import { StudyHistory } from "@/components/study/study-history";
+import { StudyNav } from "@/components/study/study-nav";
 import { TimerCard } from "@/components/study/timer-card";
 import { useMe } from "@/hooks/use-me";
 import { useTimer } from "@/hooks/use-study";
@@ -20,6 +21,7 @@ export function StudyPage() {
   return (
     <>
       <PageHeader title={title} description={description} />
+      <StudyNav />
       <QueryState
         query={subjects}
         errorTitle="Your subjects didn't load"
