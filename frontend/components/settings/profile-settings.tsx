@@ -9,6 +9,7 @@ import { ErrorState } from "@/components/shared/error-state";
 import { FormField } from "@/components/shared/form-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useMe, useUpdateMe } from "@/hooks/use-me";
 import type { User } from "@/types/api";
@@ -74,11 +75,10 @@ function ProfileForm({ user }: { user: User }) {
           />
         </FormField>
         <FormField id="timezone" label="Timezone" error={errors.timezone?.message}>
-          <select
+          <NativeSelect
             id="timezone"
             aria-invalid={Boolean(errors.timezone)}
             aria-describedby={errors.timezone && "timezone-error"}
-            className="h-8 w-full rounded-lg border border-input bg-transparent px-2.5 text-sm outline-none dark:bg-input/30 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
             {...register("timezone")}
           >
             <option value="">Choose a timezone</option>
@@ -87,7 +87,7 @@ function ProfileForm({ user }: { user: User }) {
                 {timezone.replaceAll("_", " ")}
               </option>
             ))}
-          </select>
+          </NativeSelect>
         </FormField>
         <div className="sm:col-span-2">
           <Button type="submit" disabled={!isDirty || updateMe.isPending}>

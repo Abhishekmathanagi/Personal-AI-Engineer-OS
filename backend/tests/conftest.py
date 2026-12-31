@@ -4,6 +4,7 @@ import json
 import os
 import time
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
@@ -111,6 +112,32 @@ def make_token(
 
 
 type Headers = dict[str, str]
+
+
+class Clock:
+    """A clock that only moves when a test moves it."""
+
+    def __init__(self, at: datetime) -> None:
+        self.at = at
+
+    def move(self, **amount: int) -> None:
+        self.at += timedelta(**amount)
+
+
+@pytest.fixture
+def clock(monkeypatch: pytest.MonkeyPatch) -> Clock:
+    # 20:00 UTC on Tuesday is already 01:30 on Wednesday 11 March in India.
+    fake = Clock(datetime(2026, 3, 10, 20, 0, tzinfo=UTC))
+    monkeypatch.setattr("app.core.clock.now", lambda: fake.at)
+    return fake
+
+
+@pytest.fixture
+def me(client: TestClient, sign_in: Callable[..., Headers]) -> Headers:
+    """A signed-in user in India."""
+    headers = sign_in()
+    client.patch("/api/me", headers=headers, json={"timezone": "Asia/Kolkata"})
+    return headers
 
 
 @pytest.fixture

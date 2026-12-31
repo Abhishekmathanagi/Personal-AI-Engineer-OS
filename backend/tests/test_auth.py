@@ -1,3 +1,4 @@
+import re
 import time
 from uuid import uuid4
 
@@ -25,7 +26,7 @@ def get_me(client: TestClient, token: str):
 
 @pytest.mark.parametrize(("method", "path"), PRIVATE_ROUTES)
 def test_every_private_route_needs_a_login(client: TestClient, method: str, path: str) -> None:
-    path = path.replace("{subject_id}", str(uuid4())).replace("{topic_id}", str(uuid4()))
+    path = re.sub(r"{\w+}", str(uuid4()), path)
     response = client.request(method, path, json={"name": "x"})
     assert response.status_code == 401
 

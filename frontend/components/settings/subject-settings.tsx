@@ -3,18 +3,8 @@
 import { Trash2, X } from "lucide-react";
 
 import { NameForm } from "@/components/settings/name-form";
+import { ConfirmButton } from "@/components/shared/confirm-button";
 import { ErrorState } from "@/components/shared/error-state";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -117,35 +107,21 @@ function DeleteSubjectButton({ subject }: { subject: Subject }) {
   const deleteSubject = useDeleteSubject();
 
   return (
-    <AlertDialog>
-      <AlertDialogTrigger asChild>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`Delete subject ${subject.name}`}
-          disabled={deleteSubject.isPending}
-          className="text-muted-foreground"
-        >
-          <Trash2 aria-hidden />
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Delete {subject.name}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            This also deletes its topics ({subject.topics.length}). You can&apos;t undo it.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            variant="destructive"
-            onClick={() => deleteSubject.mutate(subject.id)}
-          >
-            Delete subject
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmButton
+      title={`Delete ${subject.name}?`}
+      description={`This also deletes its topics (${subject.topics.length}). You can't undo it.`}
+      confirmLabel="Delete subject"
+      onConfirm={() => deleteSubject.mutate(subject.id)}
+    >
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={`Delete subject ${subject.name}`}
+        disabled={deleteSubject.isPending}
+        className="text-muted-foreground"
+      >
+        <Trash2 aria-hidden />
+      </Button>
+    </ConfirmButton>
   );
 }

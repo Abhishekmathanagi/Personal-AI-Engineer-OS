@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ModulePreview } from "@/components/shared/module-preview";
+import { StudyPage } from "@/components/study/study-page";
 
 export const metadata: Metadata = { title: "Study Tracker" };
 
-export default function StudyTrackerPage() {
-  return <ModulePreview href="/study-tracker" />;
+export default function Page() {
+  return <StudyPage />;
 }

@@ -4,6 +4,7 @@ import { Menu, Search } from "lucide-react";
 import { usePathname } from "next/navigation";
 
 import { NotificationsMenu } from "@/components/shell/notifications-menu";
+import { TimerPill } from "@/components/shell/timer-pill";
 import { UserMenu } from "@/components/shell/user-menu";
 import {
   Breadcrumb,
@@ -52,6 +53,7 @@ export function TopBar({ onOpenMobileNav, onOpenPalette }: TopBarProps) {
         </BreadcrumbList>
       </Breadcrumb>
       <div className="ml-auto flex items-center gap-1.5">
+        <TimerPill />
         <Button
           variant="outline"
           onClick={onOpenPalette}

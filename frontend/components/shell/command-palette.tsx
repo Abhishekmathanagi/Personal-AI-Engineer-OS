@@ -1,9 +1,10 @@
 "use client";
 
-import { PanelLeft } from "lucide-react";
+import { PanelLeft, Play, Plus } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useRouter } from "next/navigation";
 
+import { useGoalDialog } from "@/components/goals/goal-dialog";
 import {
   Command,
   CommandDialog,
@@ -29,6 +30,7 @@ export function CommandPalette({ open, onOpenChange, onToggleSidebar }: CommandP
   const router = useRouter();
   const { setTheme } = useTheme();
   const isMac = useIsMac();
+  const openGoalDialog = useGoalDialog();
 
   function run(action: () => void) {
     onOpenChange(false);
@@ -47,6 +49,21 @@ export function CommandPalette({ open, onOpenChange, onToggleSidebar }: CommandP
         <CommandInput placeholder="Type a page or action…" />
         <CommandList>
           <CommandEmpty>Nothing matches that search.</CommandEmpty>
+          <CommandGroup heading="Actions">
+            <CommandItem value="Add goal" onSelect={() => run(() => openGoalDialog())}>
+              <Plus aria-hidden />
+              Add goal
+            </CommandItem>
+            <CommandItem
+              value="Start studying"
+              keywords={["timer", "session"]}
+              onSelect={() => run(() => router.push("/study-tracker"))}
+            >
+              <Play aria-hidden />
+              Start studying
+            </CommandItem>
+          </CommandGroup>
+          <CommandSeparator />
           <CommandGroup heading="Go to">
             {NAV_ITEMS.map(({ href, title, icon: Icon, description }) => (
               <CommandItem

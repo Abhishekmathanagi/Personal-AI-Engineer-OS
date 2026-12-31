@@ -16,7 +16,7 @@ export class ApiError extends Error {
   }
 }
 
-type RequestOptions = { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown };
+type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
 /** Calls the backend as the signed-in person and checks the shape of the answer. */
 export async function api<Schema extends z.ZodType>(
@@ -67,4 +67,13 @@ export function errorMessage(payload: unknown): string {
   if (typeof detail === "string") return detail;
   if (Array.isArray(detail) && typeof detail[0]?.msg === "string") return detail[0].msg;
   return "Something went wrong. Try again.";
+}
+
+/** Adds the filters that are set: withQuery("/goals", { view: "today" }) → "/goals?view=today" */
+export function withQuery(path: string, params: Record<string, string | number | undefined>) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  }
+  return query.size > 0 ? `${path}?${query}` : path;
 }

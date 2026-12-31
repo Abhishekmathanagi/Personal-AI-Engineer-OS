@@ -17,10 +17,8 @@ export type NavItem = {
   href: string;
   icon: LucideIcon;
   description: string;
-  /** Build phase in which this page gets its real features. */
-  phase: number;
-  /** What the page will do, shown until the real features exist. */
-  highlights: string[];
+  /** What the page doesn't do yet. Remove this once the features exist. */
+  planned?: { phase: number; features: string[] };
 };
 
 export type NavGroup = { label: string; items: NavItem[] };
@@ -35,8 +33,6 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/dashboard",
         icon: LayoutDashboard,
         description: "Your learning, projects and job search in one place.",
-        phase: 3,
-        highlights: ["Today's focus", "Study hours and streak", "Activity heatmap"],
       },
     ],
   },
@@ -48,60 +44,33 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/study-tracker",
         icon: Timer,
         description: "Time your study sessions and see where the hours go.",
-        phase: 3,
-        highlights: [
-          "A timer that survives a page refresh",
-          "Session notes and understanding score",
-          "History with filters and a calendar",
-        ],
       },
       {
         title: "Daily Goals",
         href: "/goals",
         icon: Target,
         description: "Plan today, then review how it went.",
-        phase: 3,
-        highlights: [
-          "Today, upcoming and overdue views",
-          "End-of-day review",
-          "Streak and consistency",
-        ],
       },
       {
         title: "Skills",
         href: "/skills",
         icon: TrendingUp,
         description: "Track skill levels backed by practical evidence.",
-        phase: 4,
-        highlights: [
-          "Five levels, from Beginner to Advanced",
-          "Evidence needed to level up",
-          "Radar chart by category",
-        ],
+        planned: { phase: 4, features: ["Five levels, from Beginner to Advanced", "Evidence needed to level up", "Radar chart by category"] },
       },
       {
         title: "Projects",
         href: "/projects",
         icon: FolderKanban,
         description: "Plan and ship your AI engineering projects.",
-        phase: 4,
-        highlights: [
-          "Kanban board with drag and drop",
-          "Milestones and deadlines",
-          "GitHub and live links",
-        ],
+        planned: { phase: 4, features: ["Kanban board with drag and drop", "Milestones and deadlines", "GitHub and live links"] },
       },
       {
         title: "Job Applications",
         href: "/applications",
         icon: BriefcaseBusiness,
         description: "Follow every application from saved to offer.",
-        phase: 4,
-        highlights: [
-          "Pipeline board and table",
-          "Interview notes and follow-ups",
-          "Resume version for each application",
-        ],
+        planned: { phase: 4, features: ["Pipeline board and table", "Interview notes and follow-ups", "Resume version for each application"] },
       },
     ],
   },
@@ -113,20 +82,14 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/analytics",
         icon: BarChart3,
         description: "See trends in your learning, DSA and job search.",
-        phase: 5,
-        highlights: [
-          "Study time by subject",
-          "DSA problems by difficulty",
-          "Application results",
-        ],
+        planned: { phase: 5, features: ["Study time by subject", "DSA problems by difficulty", "Application results"] },
       },
       {
         title: "Reports",
         href: "/reports",
         icon: FileText,
         description: "A weekly summary built from what you tracked.",
-        phase: 5,
-        highlights: ["Weekly accomplishments", "Suggested priorities", "PDF export"],
+        planned: { phase: 5, features: ["Weekly accomplishments", "Suggested priorities", "PDF export"] },
       },
     ],
   },
@@ -138,20 +101,14 @@ export const NAV_GROUPS: NavGroup[] = [
         href: "/assistant",
         icon: Sparkles,
         description: "Ask questions about your own progress and next steps.",
-        phase: 6,
-        highlights: [
-          "Daily plans from your real goals",
-          "Skill gap analysis",
-          "Asks before changing anything",
-        ],
+        planned: { phase: 6, features: ["Daily plans from your real goals", "Skill gap analysis", "Asks before changing anything"] },
       },
       {
         title: "Settings",
         href: "/settings",
         icon: Settings,
         description: "Make the workspace yours.",
-        phase: 5,
-        highlights: ["Notification preferences", "Study goals", "Data export"],
+        planned: { phase: 5, features: ["Notification preferences", "Study goals", "Data export"] },
       },
     ],
   },

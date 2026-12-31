@@ -54,6 +54,14 @@
 
 :root {
   color-scheme: light;
+  /* Chart colours, in this order. Checked for colour-blind readers against the card colour. */
+  --series-1: #7c3aed;
+  --series-2: #f47230;
+  --series-3: #00a383;
+  --series-4: #d99400;
+  --series-5: #e0558f;
+  --series-6: #257de0;
+  --series-7: #008a17;
   --radius: 0.625rem;
   --background: oklch(0.985 0.002 285);
   --foreground: oklch(0.21 0.012 285);
@@ -94,6 +102,13 @@
 
 .dark {
   color-scheme: dark;
+  --series-1: #8b5cf6;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --series-5: #e24d8b;
+  --series-6: #338ced;
+  --series-7: #0aac23;
   --background: oklch(0.155 0.006 285);
   --foreground: oklch(0.955 0.004 285);
   --card: oklch(0.2 0.008 285);
