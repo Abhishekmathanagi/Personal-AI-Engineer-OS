@@ -523,3 +523,73 @@ export const searchResultSchema = z.object({
   day: day.nullable(),
 });
 export type SearchResult = z.infer<typeof searchResultSchema>;
+
+export const sourceSchema = z.enum([
+  "today",
+  "week",
+  "progress",
+  "skills",
+  "projects",
+  "applications",
+]);
+export type Source = z.infer<typeof sourceSchema>;
+
+const goalSuggestionSchema = z.object({
+  title: z.string(),
+  description: z.string(),
+  category: goalCategorySchema,
+  priority: z.number(),
+  estimated_minutes: z.number().nullable(),
+  due_date: z.string(),
+});
+const projectSuggestionSchema = z.object({
+  name: z.string(),
+  description: z.string(),
+  category: projectCategorySchema,
+  tech_stack: z.array(z.string()),
+});
+const suggestionBase = z.object({
+  id: z.string(),
+  status: z.enum(["pending", "accepted", "dismissed"]),
+  created_item_id: z.string().nullable(),
+});
+export const suggestionSchema = z.discriminatedUnion("kind", [
+  suggestionBase.extend({ kind: z.literal("goal"), data: goalSuggestionSchema }),
+  suggestionBase.extend({ kind: z.literal("project"), data: projectSuggestionSchema }),
+]);
+export type Suggestion = z.infer<typeof suggestionSchema>;
+
+export const chatMessageSchema = z.object({
+  id: z.string(),
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+  sources: z.array(sourceSchema),
+  created_at: z.string(),
+  suggestions: z.array(suggestionSchema),
+});
+export type ChatMessage = z.infer<typeof chatMessageSchema>;
+
+export const conversationSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  updated_at: z.string(),
+});
+export type Conversation = z.infer<typeof conversationSchema>;
+export const conversationDetailSchema = conversationSchema.extend({
+  messages: z.array(chatMessageSchema),
+});
+
+export const assistantStatusSchema = z.object({
+  configured: z.boolean(),
+  questions_left: z.number(),
+  questions_per_hour: z.number(),
+});
+
+/** The answer arrives piece by piece, one of these per line. */
+export const chatEventSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("reading"), source: sourceSchema }),
+  z.object({ type: z.literal("text"), text: z.string() }),
+  z.object({ type: z.literal("done"), conversation_id: z.string() }),
+  z.object({ type: z.literal("error"), detail: z.string() }),
+]);
+export type ChatEvent = z.infer<typeof chatEventSchema>;

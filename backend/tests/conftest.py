@@ -18,6 +18,9 @@ SUPABASE_URL = "https://project.supabase.test"
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["SUPABASE_URL"] = SUPABASE_URL
 os.environ["CORS_ORIGINS"] = "http://localhost:3000"
+# Nothing listens here, so no test can reach OpenAI or cost money.
+os.environ["OPENAI_API_KEY"] = "not-a-real-key"
+os.environ["OPENAI_BASE_URL"] = "http://127.0.0.1:9/v1"
 
 import jwt
 import pytest
@@ -30,6 +33,7 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.database.session import get_db, get_engine
 from app.main import app
+from tests.fake_model import FakeModel
 
 KEY_ID = "test-key"
 SIGNING_KEY = ec.generate_private_key(ec.SECP256R1())
@@ -148,3 +152,10 @@ def sign_in() -> Callable[..., Headers]:
         return {"Authorization": f"Bearer {make_token(uuid4(), **changes)}"}
 
     return _sign_in
+
+
+@pytest.fixture
+def model(monkeypatch: pytest.MonkeyPatch) -> FakeModel:
+    fake = FakeModel()
+    monkeypatch.setattr("app.services.assistant.create_model", lambda: fake)
+    return fake

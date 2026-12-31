@@ -8,7 +8,11 @@ from sqlalchemy.orm import Session
 from app.core import clock
 from app.models import (
     ApplicationEvent,
+    AssistantMessage,
+    AssistantRun,
+    AssistantSuggestion,
     Base,
+    Conversation,
     DailyReview,
     DsaProblem,
     Goal,
@@ -26,7 +30,19 @@ from app.models import (
     User,
 )
 
-OWNED = (Subject, StudySession, Goal, DailyReview, DsaProblem, Skill, Project, JobApplication)
+OWNED = (
+    Subject,
+    StudySession,
+    Goal,
+    DailyReview,
+    DsaProblem,
+    Skill,
+    Project,
+    JobApplication,
+    Conversation,
+    AssistantSuggestion,
+    AssistantRun,
+)
 # Tables without a user of their own, and the table that says whose they are.
 PARTS = (
     (Topic, Subject, Topic.subject_id),
@@ -36,6 +52,7 @@ PARTS = (
     (ProjectMilestone, Project, ProjectMilestone.project_id),
     (ApplicationEvent, JobApplication, ApplicationEvent.application_id),
     (Interview, JobApplication, Interview.application_id),
+    (AssistantMessage, Conversation, AssistantMessage.conversation_id),
 )
 
 
