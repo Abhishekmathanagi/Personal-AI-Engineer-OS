@@ -6,10 +6,22 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.core.clock import today_for
-from app.models import DailyReview, Goal, StudySession, User
+from app.models import (
+    ApplicationEvent,
+    DailyReview,
+    Goal,
+    JobApplication,
+    Project,
+    ProjectTask,
+    Skill,
+    SkillLevelChange,
+    StudySession,
+    User,
+)
 from app.schemas.dashboard import ActivityDay, ActivityItem, Dashboard
 from app.schemas.goal import GoalRead
 from app.services.goals import completed_on, goals_for_today, list_goals
+from app.services.skills import LEVEL_NAMES
 from app.services.study import seconds_by_day, study_day
 
 HEATMAP_DAYS = 53 * 7
@@ -137,4 +149,54 @@ def _recent_activity(db: Session, user: User) -> list[ActivityItem]:
         ActivityItem(kind="review", title="Daily review", seconds=None, at=review.created_at)
         for review in reviews
     ]
-    return sorted(items, key=lambda item: item.at, reverse=True)[:RECENT_ITEMS]
+    return sorted(items + _recent_career(db, user), key=lambda item: item.at, reverse=True)[
+        :RECENT_ITEMS
+    ]
+
+
+def _recent_career(db: Session, user: User) -> list[ActivityItem]:
+    level_ups = db.execute(
+        select(Skill.name, SkillLevelChange.to_level, SkillLevelChange.changed_at)
+        .join(Skill, Skill.id == SkillLevelChange.skill_id)
+        .where(
+            Skill.user_id == user.id,
+            SkillLevelChange.to_level > SkillLevelChange.from_level,
+        )
+        .order_by(SkillLevelChange.changed_at.desc())
+        .limit(RECENT_ITEMS)
+    )
+    tasks = db.execute(
+        select(ProjectTask.title, Project.name, ProjectTask.completed_at)
+        .join(Project, Project.id == ProjectTask.project_id)
+        .where(Project.user_id == user.id, ProjectTask.completed_at.is_not(None))
+        .order_by(ProjectTask.completed_at.desc())
+        .limit(RECENT_ITEMS)
+    )
+    events = db.execute(
+        select(JobApplication.company, ApplicationEvent.status, ApplicationEvent.occurred_at)
+        .join(JobApplication, JobApplication.id == ApplicationEvent.application_id)
+        .where(JobApplication.user_id == user.id)
+        .order_by(ApplicationEvent.occurred_at.desc())
+        .limit(RECENT_ITEMS)
+    )
+    return [
+        *(
+            ActivityItem(
+                kind="skill", title=f"{name} to {LEVEL_NAMES[level]}", seconds=None, at=changed_at
+            )
+            for name, level, changed_at in level_ups
+        ),
+        *(
+            ActivityItem(kind="project", title=f"{title} ({name})", seconds=None, at=completed_at)
+            for title, name, completed_at in tasks
+        ),
+        *(
+            ActivityItem(
+                kind="application",
+                title=f"{company} to {status.capitalize()}",
+                seconds=None,
+                at=occurred_at,
+            )
+            for company, status, occurred_at in events
+        ),
+    ]

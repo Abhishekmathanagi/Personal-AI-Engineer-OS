@@ -2,14 +2,12 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
-from app.schemas.common import LongText, RequestModel, ResponseModel
+from app.schemas.common import LongText, Priority, RequestModel, ResponseModel, Title
 
 GoalCategory = Literal["learning", "coding", "project", "dsa", "applications", "personal"]
 GoalView = Literal["today", "upcoming", "overdue", "completed"]
-Title = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
-Priority = Annotated[int, Field(ge=1, le=3)]
 Minutes = Annotated[int, Field(ge=1, le=1440)]
 
 

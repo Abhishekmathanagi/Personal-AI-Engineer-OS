@@ -1,6 +1,15 @@
 "use client";
 
-import { CircleCheck, NotebookPen, PartyPopper, Plus, Timer } from "lucide-react";
+import {
+  BriefcaseBusiness,
+  CircleCheck,
+  FolderKanban,
+  NotebookPen,
+  PartyPopper,
+  Plus,
+  Timer,
+  TrendingUp,
+} from "lucide-react";
 import Link from "next/link";
 
 import { useGoalDialog } from "@/components/goals/goal-dialog";
@@ -59,6 +68,9 @@ const KINDS = {
   study: { icon: Timer, label: "Studied" },
   goal: { icon: CircleCheck, label: "Finished goal" },
   review: { icon: NotebookPen, label: "Wrote" },
+  skill: { icon: TrendingUp, label: "Improved" },
+  project: { icon: FolderKanban, label: "Finished task" },
+  application: { icon: BriefcaseBusiness, label: "Moved" },
 };
 
 export function RecentActivity({ items }: { items: ActivityItem[] }) {
@@ -86,7 +98,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
         </ul>
       ) : (
         <p className="text-sm text-muted-foreground">
-          Study sessions, finished goals and reviews will appear here.
+          What you study, finish and apply for will appear here.
         </p>
       )}
     </Panel>
@@ -95,7 +107,7 @@ export function RecentActivity({ items }: { items: ActivityItem[] }) {
 
 export function UpcomingGoals({ goals, today }: { goals: Goal[]; today: Day }) {
   return (
-    <Panel title="Coming up">
+    <Panel title="Goals coming up">
       {goals.length > 0 ? (
         <ul className="grid gap-3 text-sm">
           {goals.map((goal) => (

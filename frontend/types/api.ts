@@ -112,7 +112,7 @@ const activityDaySchema = z.object({
 export type ActivityDay = z.infer<typeof activityDaySchema>;
 
 const activityItemSchema = z.object({
-  kind: z.enum(["study", "goal", "review"]),
+  kind: z.enum(["study", "goal", "review", "skill", "project", "application"]),
   title: z.string(),
   seconds: z.number().nullable(),
   at: time,
@@ -135,3 +135,241 @@ export const dashboardSchema = z.object({
   upcoming: z.array(goalSchema),
 });
 export type Dashboard = z.infer<typeof dashboardSchema>;
+
+// --- Skills ---
+
+export const skillCategorySchema = z.enum([
+  "programming",
+  "ai_engineering",
+  "machine_learning",
+  "generative_ai",
+  "backend",
+  "frontend",
+  "databases",
+  "devops",
+  "cloud",
+  "dsa",
+]);
+export type SkillCategory = z.infer<typeof skillCategorySchema>;
+
+export const evidenceKindSchema = z.enum([
+  "exercise",
+  "feature",
+  "debugging",
+  "project",
+  "real_world",
+]);
+export type EvidenceKind = z.infer<typeof evidenceKindSchema>;
+
+const evidenceSchema = z.object({
+  id: z.uuid(),
+  kind: evidenceKindSchema,
+  title: z.string(),
+  url: z.string(),
+  note: z.string(),
+  happened_on: day,
+  project: z.object({ id: z.uuid(), name: z.string() }).nullable(),
+});
+export type Evidence = z.infer<typeof evidenceSchema>;
+
+export const skillSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  category: skillCategorySchema,
+  level: z.number(),
+  target_level: z.number(),
+  supported_level: z.number(),
+  description: z.string(),
+  resources: z.string(),
+  notes: z.string(),
+  next_step: z.string(),
+  last_practiced_on: day.nullable(),
+  evidence: z.array(evidenceSchema),
+  level_changes: z.array(
+    z.object({ from_level: z.number(), to_level: z.number(), changed_at: time }),
+  ),
+});
+export type Skill = z.infer<typeof skillSchema>;
+
+// --- Projects ---
+
+export const projectCategorySchema = z.enum([
+  "llm_app",
+  "rag",
+  "agents",
+  "machine_learning",
+  "deep_learning",
+  "nlp",
+  "computer_vision",
+  "backend",
+  "full_stack",
+  "data",
+  "other",
+]);
+export type ProjectCategory = z.infer<typeof projectCategorySchema>;
+
+export const projectStatusSchema = z.enum([
+  "planning",
+  "in_progress",
+  "on_hold",
+  "review",
+  "completed",
+  "archived",
+]);
+export type ProjectStatus = z.infer<typeof projectStatusSchema>;
+
+export const taskStatusSchema = z.enum(["todo", "in_progress", "review", "done"]);
+export type TaskStatus = z.infer<typeof taskStatusSchema>;
+
+const priority = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+
+const taskSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  description: z.string(),
+  status: taskStatusSchema,
+  priority,
+  due_date: day.nullable(),
+  completed_at: time.nullable(),
+});
+export type Task = z.infer<typeof taskSchema>;
+
+const milestoneSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  due_date: day.nullable(),
+  completed_at: time.nullable(),
+});
+export type Milestone = z.infer<typeof milestoneSchema>;
+
+export const projectSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  description: z.string(),
+  category: projectCategorySchema,
+  status: projectStatusSchema,
+  priority,
+  tech_stack: z.array(z.string()),
+  github_url: z.string(),
+  live_url: z.string(),
+  docs_url: z.string(),
+  start_date: day.nullable(),
+  deadline: day.nullable(),
+  completed_on: day.nullable(),
+  tasks_done: z.number(),
+  tasks_total: z.number(),
+  created_at: time,
+  updated_at: time,
+});
+export type Project = z.infer<typeof projectSchema>;
+
+export const projectDetailSchema = projectSchema.extend({
+  objectives: z.string(),
+  notes: z.string(),
+  tasks: z.array(taskSchema),
+  milestones: z.array(milestoneSchema),
+});
+export type ProjectDetail = z.infer<typeof projectDetailSchema>;
+
+export const projectStatsSchema = z.object({
+  total: z.number(),
+  active: z.number(),
+  completed: z.number(),
+  delayed: z.number(),
+  average_days: z.number().nullable(),
+});
+
+// --- Job applications ---
+
+export const applicationStatusSchema = z.enum([
+  "saved",
+  "applied",
+  "assessment",
+  "interview",
+  "offer",
+  "rejected",
+  "withdrawn",
+]);
+export type ApplicationStatus = z.infer<typeof applicationStatusSchema>;
+
+export const workModeSchema = z.enum(["remote", "hybrid", "onsite"]);
+export type WorkMode = z.infer<typeof workModeSchema>;
+
+export const interviewKindSchema = z.enum([
+  "phone",
+  "technical",
+  "system_design",
+  "behavioral",
+  "hr",
+  "other",
+]);
+export type InterviewKind = z.infer<typeof interviewKindSchema>;
+
+export const interviewOutcomeSchema = z.enum(["pending", "passed", "failed", "cancelled"]);
+export type InterviewOutcome = z.infer<typeof interviewOutcomeSchema>;
+
+const interviewSchema = z.object({
+  id: z.uuid(),
+  round_name: z.string(),
+  kind: interviewKindSchema,
+  scheduled_at: time,
+  topics: z.string(),
+  questions: z.string(),
+  feedback: z.string(),
+  outcome: interviewOutcomeSchema,
+});
+export type Interview = z.infer<typeof interviewSchema>;
+
+export const applicationSchema = z.object({
+  id: z.uuid(),
+  company: z.string(),
+  role: z.string(),
+  status: applicationStatusSchema,
+  location: z.string(),
+  work_mode: workModeSchema.nullable(),
+  salary_range: z.string(),
+  applied_on: day.nullable(),
+  follow_up_on: day.nullable(),
+  resume_version: z.string(),
+});
+export type Application = z.infer<typeof applicationSchema>;
+
+export const applicationDetailSchema = applicationSchema.extend({
+  job_description: z.string(),
+  url: z.string(),
+  recruiter: z.string(),
+  contact: z.string(),
+  notes: z.string(),
+  events: z.array(z.object({ status: applicationStatusSchema, occurred_at: time })),
+  interviews: z.array(interviewSchema),
+});
+export type ApplicationDetail = z.infer<typeof applicationDetailSchema>;
+
+export const applicationPageSchema = z.object({
+  items: z.array(applicationSchema),
+  total: z.number(),
+});
+
+const rate = z.number().nullable();
+export const applicationStatsSchema = z.object({
+  total: z.number(),
+  sent: z.number(),
+  sent_this_month: z.number(),
+  assessment_rate: rate,
+  interview_rate: rate,
+  offer_rate: rate,
+  rejection_rate: rate,
+  sent_needed_for_rates: z.number(),
+  resumes: z.array(z.object({ version: z.string(), sent: z.number(), interviews: z.number() })),
+});
+
+export const agendaItemSchema = z.object({
+  kind: z.enum(["interview", "follow_up"]),
+  application_id: z.uuid(),
+  company: z.string(),
+  role: z.string(),
+  round_name: z.string(),
+  day,
+  at: time.nullable(),
+});
+export type AgendaItem = z.infer<typeof agendaItemSchema>;

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 
-import { ModulePreview } from "@/components/shared/module-preview";
+import { ProjectsPage } from "@/components/projects/projects-page";
 
 export const metadata: Metadata = { title: "Projects" };
 
-export default function ProjectsPage() {
-  return <ModulePreview href="/projects" />;
+export default function Page() {
+  return <ProjectsPage />;
 }

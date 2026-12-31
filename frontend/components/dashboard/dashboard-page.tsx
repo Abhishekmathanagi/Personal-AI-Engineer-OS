@@ -1,6 +1,8 @@
 "use client";
 
+import { Agenda } from "@/components/applications/agenda";
 import { ActivityHeatmap } from "@/components/dashboard/activity-heatmap";
+import { ActiveProjects, CareerCards } from "@/components/dashboard/career-cards";
 import { RecentActivity, TodayFocus, UpcomingGoals } from "@/components/dashboard/dashboard-lists";
 import { Greeting } from "@/components/dashboard/greeting";
 import { MetricCards } from "@/components/dashboard/metric-cards";
@@ -25,6 +27,7 @@ export function DashboardPage() {
         {(data) => (
           <>
             <MetricCards data={data} />
+            <CareerCards today={data.today} />
             <div className="grid items-start gap-6 lg:grid-cols-3">
               <div className="min-w-0 lg:col-span-2">
                 <TodayFocus today={data.today} />
@@ -39,10 +42,14 @@ export function DashboardPage() {
                 </QueryState>
               </Panel>
             </div>
+            <ActiveProjects today={data.today} />
             <ActivityHeatmap activity={data.activity} today={data.today} />
             <div className="grid items-start gap-6 lg:grid-cols-2">
               <RecentActivity items={data.recent} />
-              <UpcomingGoals goals={data.upcoming} today={data.today} />
+              <div className="grid gap-6">
+                <UpcomingGoals goals={data.upcoming} today={data.today} />
+                <Agenda />
+              </div>
             </div>
           </>
         )}

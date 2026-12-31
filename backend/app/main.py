@@ -5,7 +5,18 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import OperationalError
 
-from app.api.routes import dashboard, goals, health, me, reviews, study, subjects
+from app.api.routes import (
+    applications,
+    dashboard,
+    goals,
+    health,
+    me,
+    projects,
+    reviews,
+    skills,
+    study,
+    subjects,
+)
 from app.core.config import get_settings
 from app.core.errors import AppError
 
@@ -13,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Personal AI Engineer OS API", version="0.3.0")
+    app = FastAPI(title="Personal AI Engineer OS API", version="0.4.0")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=get_settings().cors_origin_list,
@@ -33,7 +44,18 @@ def create_app() -> FastAPI:
             status_code=503,
         )
 
-    for module in (health, me, subjects, goals, reviews, study, dashboard):
+    for module in (
+        health,
+        me,
+        subjects,
+        goals,
+        reviews,
+        study,
+        skills,
+        projects,
+        applications,
+        dashboard,
+    ):
         app.include_router(module.router, prefix="/api")
     return app
 

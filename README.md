@@ -4,13 +4,16 @@ A personal workspace for managing an AI engineering career: study time, skills, 
 
 ## Status
 
-Phases 1 to 3 of 7 are built. The other pages say which phase they arrive in.
+Phases 1 to 4 of 7 are built. The other pages say which phase they arrive in.
 
 What works today:
 
 - **Goals:** plan by day, with priority, category and time estimate. See them as lists or a calendar, and write a daily review.
 - **Study tracker:** a timer that survives a refresh, notes saved as you type, sessions added by hand, searchable history and charts by subject.
-- **Dashboard:** today's focus, study time, streak and a year of activity, all worked out from your own data.
+- **Skills:** five levels, and you can only move up with evidence. See the gap to your target, and what needs practice.
+- **Projects:** a task board you can drag, milestones, deadlines, links and progress counted from finished tasks.
+- **Job applications:** a board from saved to offer, interviews, follow-ups, search, and which resume version gets interviews.
+- **Dashboard:** today's focus, study time, streak, active projects, upcoming interviews and a year of activity, all worked out from your own data.
 - **Account:** sign-up, sign-in, profile, timezone, and your own subjects and topics.
 
 | Phase | What it adds | Status |
@@ -18,8 +21,8 @@ What works today:
 | 1 | App shell, theme, navigation, command palette | Built |
 | 2 | FastAPI, PostgreSQL, login | Built |
 | 3 | Goals, daily review, study timer, dashboard | Built |
-| 4 | Skills, projects, job applications | Next |
-| 5 | Analytics, reports, notifications, search | Planned |
+| 4 | Skills, projects, job applications | Built |
+| 5 | Analytics, reports, notifications, search | Next |
 | 6 | AI career assistant | Planned |
 | 7 | Full testing, documentation, deployment setup | Planned |
 
@@ -93,4 +96,4 @@ docs/learning/         a short guide for each phase
 
 ## Tech
 
-Next.js, TypeScript, Tailwind CSS, shadcn/ui, Motion, Recharts, TanStack Query, FastAPI, SQLAlchemy, Alembic, PostgreSQL and Supabase Auth. LangGraph comes in phase 6.
+Next.js, TypeScript, Tailwind CSS, shadcn/ui, Motion, Recharts, dnd-kit, TanStack Query, FastAPI, SQLAlchemy, Alembic, PostgreSQL and Supabase Auth. LangGraph comes in phase 6.
