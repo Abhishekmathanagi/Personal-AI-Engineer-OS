@@ -1,6 +1,6 @@
-import { useQuery } from "@tanstack/react-query";
 import { z } from "zod";
 
+import { useApiQuery } from "@/hooks/use-api-query";
 import { useDataMutation } from "@/hooks/use-data-mutation";
 import { api } from "@/lib/api/client";
 import {
@@ -27,21 +27,21 @@ type TaskInput = Omit<Task, "id" | "completed_at">;
 type MilestoneInput = Pick<Milestone, "title" | "due_date">;
 
 export function useProjects() {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["projects"],
     queryFn: () => api("/projects", z.array(projectSchema)),
   });
 }
 
 export function useProjectStats() {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["projects", "stats"],
     queryFn: () => api("/projects/stats", projectStatsSchema),
   });
 }
 
 export function useProject(id: string, enabled: boolean) {
-  return useQuery({
+  return useApiQuery({
     queryKey: ["projects", id],
     queryFn: () => api(`/projects/${id}`, projectDetailSchema),
     enabled,

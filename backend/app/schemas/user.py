@@ -2,9 +2,11 @@ from typing import Annotated
 from uuid import UUID
 from zoneinfo import available_timezones
 
-from pydantic import AfterValidator, StringConstraints
+from pydantic import AfterValidator, Field, StringConstraints
 
 from app.schemas.common import RequestModel, ResponseModel
+from app.schemas.notification import NotificationKind
+from app.schemas.study import DurationMinutes
 
 
 def _known_timezone(value: str) -> str:
@@ -18,6 +20,8 @@ class UserRead(ResponseModel):
     email: str
     display_name: str
     timezone: str | None
+    daily_study_minutes: int | None
+    muted_notifications: list[NotificationKind]
 
 
 class UserUpdate(RequestModel):
@@ -25,3 +29,7 @@ class UserUpdate(RequestModel):
 
     display_name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
     timezone: Annotated[str, AfterValidator(_known_timezone)] = "UTC"
+    daily_study_minutes: DurationMinutes | None = None
+    muted_notifications: Annotated[list[NotificationKind], Field(max_length=4)] = Field(
+        default_factory=list
+    )

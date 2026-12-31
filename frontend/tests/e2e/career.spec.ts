@@ -124,6 +124,7 @@ test("an application moves through the pipeline", async ({ page }) => {
   await dialog.getByLabel("Resume version").fill("ai-v2");
   await dialog.getByLabel("Follow up on").fill("2026-03-01");
   await dialog.getByRole("button", { name: "Add application" }).click();
+  await expect(dialog).toBeHidden(); // until then it covers the board
 
   const column = (name: string) => page.getByRole("region", { name, exact: true });
   await drag(page, page.getByRole("listitem").filter({ hasText: "AI Engineer" }), column("Applied"));

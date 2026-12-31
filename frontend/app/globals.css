@@ -2,7 +2,14 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Paper is white, so the dark theme only applies to screens. */
+@custom-variant dark {
+  @media not print {
+    &:is(.dark *) {
+      @slot;
+    }
+  }
+}
 
 @theme inline {
   --color-brand: var(--brand);
@@ -100,50 +107,52 @@
   --sidebar-ring: oklch(0.55 0.235 292);
 }
 
-.dark {
-  color-scheme: dark;
-  --series-1: #8b5cf6;
-  --series-2: #e76624;
-  --series-3: #00a888;
-  --series-4: #d28e05;
-  --series-5: #e24d8b;
-  --series-6: #338ced;
-  --series-7: #0aac23;
-  --background: oklch(0.155 0.006 285);
-  --foreground: oklch(0.955 0.004 285);
-  --card: oklch(0.2 0.008 285);
-  --popover: oklch(0.215 0.009 285);
-  --primary: oklch(0.56 0.235 292);
-  --secondary: oklch(0.265 0.01 285);
-  --muted: oklch(0.255 0.01 285);
-  --accent: oklch(0.265 0.01 285);
-  --ring: oklch(0.62 0.21 292);
-  --sidebar: oklch(0.18 0.007 285);
-  --brand: oklch(0.74 0.15 292);
-  --info: oklch(0.72 0.12 250);
-  --success: oklch(0.74 0.15 160);
-  --warning: oklch(0.8 0.14 78);
-  --destructive: oklch(0.68 0.16 22);
-  --card-foreground: oklch(0.955 0.004 285);
-  --popover-foreground: oklch(0.955 0.004 285);
-  --primary-foreground: oklch(0.99 0 0);
-  --secondary-foreground: oklch(0.955 0.004 285);
-  --accent-foreground: oklch(0.955 0.004 285);
-  --muted-foreground: oklch(0.7 0.012 285);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --chart-1: oklch(0.74 0.15 292);
-  --chart-2: oklch(0.72 0.12 250);
-  --chart-3: oklch(0.74 0.15 160);
-  --chart-4: oklch(0.8 0.14 78);
-  --chart-5: oklch(0.68 0.16 22);
-  --sidebar-foreground: oklch(0.955 0.004 285);
-  --sidebar-primary: oklch(0.56 0.235 292);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.265 0.01 285);
-  --sidebar-accent-foreground: oklch(0.955 0.004 285);
-  --sidebar-border: oklch(1 0 0 / 9%);
-  --sidebar-ring: oklch(0.62 0.21 292);
+@media not print {
+  .dark {
+    color-scheme: dark;
+    --series-1: #8b5cf6;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --series-5: #e24d8b;
+    --series-6: #338ced;
+    --series-7: #0aac23;
+    --background: oklch(0.155 0.006 285);
+    --foreground: oklch(0.955 0.004 285);
+    --card: oklch(0.2 0.008 285);
+    --popover: oklch(0.215 0.009 285);
+    --primary: oklch(0.56 0.235 292);
+    --secondary: oklch(0.265 0.01 285);
+    --muted: oklch(0.255 0.01 285);
+    --accent: oklch(0.265 0.01 285);
+    --ring: oklch(0.62 0.21 292);
+    --sidebar: oklch(0.18 0.007 285);
+    --brand: oklch(0.74 0.15 292);
+    --info: oklch(0.72 0.12 250);
+    --success: oklch(0.74 0.15 160);
+    --warning: oklch(0.8 0.14 78);
+    --destructive: oklch(0.68 0.16 22);
+    --card-foreground: oklch(0.955 0.004 285);
+    --popover-foreground: oklch(0.955 0.004 285);
+    --primary-foreground: oklch(0.99 0 0);
+    --secondary-foreground: oklch(0.955 0.004 285);
+    --accent-foreground: oklch(0.955 0.004 285);
+    --muted-foreground: oklch(0.7 0.012 285);
+    --border: oklch(1 0 0 / 9%);
+    --input: oklch(1 0 0 / 14%);
+    --chart-1: oklch(0.74 0.15 292);
+    --chart-2: oklch(0.72 0.12 250);
+    --chart-3: oklch(0.74 0.15 160);
+    --chart-4: oklch(0.8 0.14 78);
+    --chart-5: oklch(0.68 0.16 22);
+    --sidebar-foreground: oklch(0.955 0.004 285);
+    --sidebar-primary: oklch(0.56 0.235 292);
+    --sidebar-primary-foreground: oklch(0.99 0 0);
+    --sidebar-accent: oklch(0.265 0.01 285);
+    --sidebar-accent-foreground: oklch(0.955 0.004 285);
+    --sidebar-border: oklch(1 0 0 / 9%);
+    --sidebar-ring: oklch(0.62 0.21 292);
+  }
 }
 
 @layer base {
@@ -155,5 +164,18 @@
   }
   html {
     @apply font-sans;
+  }
+}
+
+@media print {
+  html {
+    color-scheme: light !important; /* next-themes sets this on the element itself */
+    print-color-adjust: exact; /* keeps the bars of the charts */
+  }
+  body {
+    background: white;
+  }
+  @page {
+    margin: 14mm;
   }
 }

@@ -4,6 +4,7 @@ import { CalendarRange, CircleCheck, Flame, Timer, type LucideIcon } from "lucid
 import { motion } from "motion/react";
 
 import { AnimatedNumber } from "@/components/shared/animated-number";
+import { useMe } from "@/hooks/use-me";
 import { formatDuration } from "@/lib/duration";
 import { smooth } from "@/lib/motion";
 import type { Dashboard } from "@/types/api";
@@ -19,6 +20,8 @@ const formatPercent = (value: number) => `${value}%`;
 
 export function MetricCards({ data }: { data: Dashboard }) {
   const { goals_done_today: done, goals_total_today: total } = data;
+  const { data: user } = useMe();
+  const target = (user?.daily_study_minutes ?? 0) * 60;
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -28,7 +31,14 @@ export function MetricCards({ data }: { data: Dashboard }) {
         label="Studied today"
         value={data.study_seconds_today}
         format={formatDuration}
-        note={compare(data.study_seconds_today, data.study_seconds_yesterday, "yesterday")}
+        note={
+          target > 0
+            ? `Target: ${formatDuration(target)}`
+            : compare(data.study_seconds_today, data.study_seconds_yesterday, "yesterday")
+        }
+        progress={
+          target > 0 ? Math.min(100, (data.study_seconds_today / target) * 100) : undefined
+        }
       />
       <MetricCard
         icon={CircleCheck}

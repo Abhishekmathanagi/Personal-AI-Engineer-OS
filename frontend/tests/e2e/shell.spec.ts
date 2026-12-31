@@ -46,13 +46,14 @@ test("collapsed sidebar shows tooltips", async ({ page }) => {
 
 test("command palette opens, searches, navigates and closes", async ({ page }) => {
   await page.goto("/dashboard");
+  await page.waitForLoadState("networkidle"); // the shortcut works once the page has started
   await page.keyboard.press("ControlOrMeta+k");
   await expect(page.getByRole("dialog")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
 
   await page.getByRole("button", { name: "Open command palette" }).click();
-  await page.getByPlaceholder("Type a page or action…").fill("job app");
+  await page.getByPlaceholder("Search your work, pages and actions…").fill("job app");
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL("/applications");
 });

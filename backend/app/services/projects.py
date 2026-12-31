@@ -1,3 +1,4 @@
+from datetime import date
 from statistics import mean
 from uuid import UUID
 
@@ -28,6 +29,18 @@ def list_projects(db: Session, user_id: UUID) -> list[Project]:
         .where(Project.user_id == user_id)
         .order_by(Project.priority.desc(), Project.updated_at.desc())
         .options(selectinload(Project.tasks))
+    )
+    return list(db.scalars(query))
+
+
+def projects_due_by(db: Session, user_id: UUID, day: date, *, limit: int) -> list[Project]:
+    """Active projects with a deadline on that day or earlier."""
+    query = (
+        select(Project)
+        .where(Project.user_id == user_id, Project.status.in_(ACTIVE), Project.deadline <= day)
+        .order_by(Project.deadline, Project.priority.desc())
+        .options(selectinload(Project.tasks))
+        .limit(limit)
     )
     return list(db.scalars(query))
 

@@ -29,6 +29,11 @@ def create_goal(body: GoalCreate, user: CurrentUser, db: DbSession) -> Goal:
     return service.create_goal(db, user.id, body)
 
 
+@router.get("/{goal_id}", response_model=GoalRead)
+def read_goal(goal_id: UUID, user: CurrentUser, db: DbSession) -> Goal:
+    return service.get_goal(db, user.id, goal_id)
+
+
 @router.patch("/{goal_id}", response_model=GoalRead)
 def update_goal(goal_id: UUID, body: GoalUpdate, user: CurrentUser, db: DbSession) -> Goal:
     return service.update_goal(db, user.id, goal_id, body)

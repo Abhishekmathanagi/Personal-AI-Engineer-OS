@@ -8,7 +8,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core import clock
-from app.core.clock import timezone_of
 from app.core.errors import AppError, ConflictError, NotFoundError
 from app.models import StudySession, Subject, Topic, User
 from app.schemas.study import (
@@ -23,6 +22,7 @@ from app.schemas.study import (
     TimerStart,
     TopicSeconds,
 )
+from app.services.common import local_day
 from app.services.subjects import get_subject, get_topic
 
 MAX_SESSION_SECONDS = 24 * 60 * 60
@@ -132,7 +132,7 @@ def cancel_timer(db: Session, user_id: UUID) -> None:
 
 def study_day(user: User) -> ColumnElement[date]:
     """A session belongs to the local day it started on."""
-    return func.date(func.timezone(timezone_of(user), StudySession.started_at))
+    return local_day(user, StudySession.started_at)
 
 
 def _finished(user: User) -> list[ColumnElement[bool]]:
