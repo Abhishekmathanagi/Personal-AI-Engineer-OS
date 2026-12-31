@@ -13,7 +13,7 @@ class ActivityDay(ResponseModel):
 
 
 class ActivityItem(ResponseModel):
-    kind: Literal["study", "goal", "review"]
+    kind: Literal["study", "goal", "review", "skill", "project", "application"]
     title: str
     seconds: int | None
     at: datetime

@@ -60,12 +60,12 @@ type MetricCardProps = {
   icon: LucideIcon;
   label: string;
   value: number;
-  format: (value: number) => string;
+  format?: (value: number) => string;
   note: string;
   progress?: number;
 };
 
-function MetricCard({ icon: Icon, label, value, format, note, progress }: MetricCardProps) {
+export function MetricCard({ icon: Icon, label, value, format, note, progress }: MetricCardProps) {
   return (
     <motion.li
       whileHover={{ y: -2 }}

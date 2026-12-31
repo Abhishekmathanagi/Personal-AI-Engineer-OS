@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.core.errors import ConflictError, NotFoundError
 from app.models import Subject, Topic
+from app.services.common import commit_unique
 
 
 def list_subjects(db: Session, user_id: UUID) -> list[Subject]:
@@ -41,7 +42,7 @@ def create_subject(db: Session, user_id: UUID, name: str) -> Subject:
     last = db.scalar(select(func.max(Subject.position)).where(Subject.user_id == user_id))
     subject = Subject(user_id=user_id, name=name, position=_next(last))
     db.add(subject)
-    _commit_unique(db, f'You already have a subject called "{name}".')
+    commit_unique(db, f'You already have a subject called "{name}".')
     return subject
 
 
@@ -50,21 +51,21 @@ def create_topic(db: Session, user_id: UUID, subject_id: UUID, name: str) -> Top
     last = db.scalar(select(func.max(Topic.position)).where(Topic.subject_id == subject.id))
     topic = Topic(subject_id=subject.id, name=name, position=_next(last))
     db.add(topic)
-    _commit_unique(db, f'"{subject.name}" already has a topic called "{name}".')
+    commit_unique(db, f'"{subject.name}" already has a topic called "{name}".')
     return topic
 
 
 def rename_subject(db: Session, user_id: UUID, subject_id: UUID, name: str) -> Subject:
     subject = get_subject(db, user_id, subject_id)
     subject.name = name
-    _commit_unique(db, f'You already have a subject called "{name}".')
+    commit_unique(db, f'You already have a subject called "{name}".')
     return subject
 
 
 def rename_topic(db: Session, user_id: UUID, topic_id: UUID, name: str) -> Topic:
     topic = get_topic(db, user_id, topic_id)
     topic.name = name
-    _commit_unique(db, f'This subject already has a topic called "{name}".')
+    commit_unique(db, f'This subject already has a topic called "{name}".')
     return topic
 
 
@@ -93,11 +94,3 @@ def _commit_unless_used(db: Session, name: str) -> None:
         raise ConflictError(
             f'"{name}" has study sessions. Move them to another subject or delete them first.'
         ) from error
-
-
-def _commit_unique(db: Session, duplicate_message: str) -> None:
-    try:
-        db.commit()
-    except IntegrityError as error:
-        db.rollback()
-        raise ConflictError(duplicate_message) from error
