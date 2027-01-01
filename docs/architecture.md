@@ -49,6 +49,7 @@ Example: you add a goal.
 | The timer is saved in the database | A refresh or another device shows the same timer |
 | "Today" follows your timezone | At 1 am in India it is still yesterday on most servers |
 | The weekly report uses fixed rules, not AI | It is free, instant and can be checked line by line |
+| A sleeping backend is woken before anything is sent | Free hosting stops it after 15 quiet minutes. Waiting first means a save is never sent twice |
 | The assistant has no tool that writes | A tricked or mistaken model can't change your data |
 | Percentages are hidden until there is enough data | One solved problem would show 100% and mean nothing |
 

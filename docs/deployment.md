@@ -8,7 +8,7 @@ Checked against the official docs and used for the real setup on 1 January 2027.
 
 | Service | Limit |
 |---|---|
-| [Render](https://render.com/docs/free) | The backend sleeps after 15 minutes without visitors. Waking up takes about a minute, so the first visit can show an error. Press **Try again** |
+| [Render](https://render.com/docs/free) | The backend sleeps after 15 minutes without visitors. Waking up takes about a minute. The app waits for it and shows **Waking up the server…** |
 | [Supabase](https://supabase.com/docs/guides/platform/free-project-pausing) | A project that is hardly used for a week can be paused. You get an email first, and can start it again |
 | [Vercel](https://vercel.com/docs/plans/hobby) | Has monthly limits, far above what one person needs |
 

@@ -1,9 +1,11 @@
 import type { z } from "zod";
 
+import { noteAnswer, wakeBackend } from "@/lib/api/wake";
 import { env } from "@/lib/env";
 import { createClient } from "@/lib/supabase/client";
 
 const TIMEOUT_MS = 15_000;
+const UNREACHABLE = "Can't reach the backend. Try again in a minute.";
 
 /** An error whose message is safe to show. Status 0 means the backend couldn't be reached. */
 export class ApiError extends Error {
@@ -16,13 +18,29 @@ export class ApiError extends Error {
   }
 }
 
+/** The backend didn't answer, even after waiting for it to wake up. */
+export class BackendDownError extends ApiError {
+  constructor() {
+    super(UNREACHABLE, 0);
+  }
+}
+
 type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
 
-/** Calls the backend as the signed-in person. Anything but a good answer becomes an ApiError. */
+/**
+ * Calls the backend as the signed-in person. Anything but a good answer becomes an ApiError.
+ * It waits for a sleeping backend first, so a save is never sent twice. Without a signal, it stops
+ * after 15 seconds.
+ */
 export async function request(
   path: string,
-  { method = "GET", body, signal }: RequestOptions & { signal: AbortSignal },
+  { method = "GET", body, signal }: RequestOptions & { signal?: AbortSignal } = {},
 ): Promise<Response> {
+  const stopped = new Promise<true>((resolve) => {
+    signal?.addEventListener("abort", () => resolve(true), { once: true }); // fetch then throws
+  });
+  if (!(await Promise.race([wakeBackend(), stopped]))) throw new BackendDownError();
+
   const { data } = await createClient().auth.getSession(); // renews an expired token
   let response: Response;
   try {
@@ -33,11 +51,13 @@ export async function request(
         ...(body !== undefined && { "Content-Type": "application/json" }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
+      signal: signal ?? AbortSignal.timeout(TIMEOUT_MS),
     });
+    noteAnswer(true);
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error; // on purpose
-    throw new ApiError("Can't reach the backend. Check that it is running.", 0);
+    noteAnswer(false);
+    throw new ApiError(UNREACHABLE, 0);
   }
   if (!response.ok) throw new ApiError(errorMessage(await readJson(response)), response.status);
   return response;
@@ -49,7 +69,7 @@ export async function api<Schema extends z.ZodType>(
   schema: Schema,
   options: RequestOptions = {},
 ): Promise<z.infer<Schema>> {
-  const response = await request(path, { ...options, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  const response = await request(path, options);
   const payload: unknown = response.status === 204 ? undefined : await readJson(response);
 
   const result = schema.safeParse(payload);
