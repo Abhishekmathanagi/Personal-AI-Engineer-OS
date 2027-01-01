@@ -6,7 +6,7 @@ A full-stack career workspace for AI engineers. It brings study time, goals, ski
 
 ![Dashboard showing today's goals, study time and streak](docs/images/dashboard.png)
 
-> **Note:** The application requires an account. The backend runs on a free plan that sleeps when idle, so the first request can take about a minute.
+> **Note:** The application requires an account. The backend runs on a free plan that sleeps when idle, so the first visit can take about a minute. The application shows a message while it waits.
 
 ## Overview
 
@@ -115,8 +115,8 @@ Press `Ctrl+C` to stop the application. The database keeps running until `backen
 | Suite | Tests | Scope |
 |---|---|---|
 | Backend | 234 | API, business rules and data isolation against a real PostgreSQL database |
-| Unit | 84 | Frontend functions and components |
-| Browser | 56 | Complete user journeys and accessibility checks in Chrome |
+| Unit | 91 | Frontend functions and components |
+| Browser | 57 | Complete user journeys and accessibility checks in Chrome |
 
 Supabase and OpenAI are replaced with local stand-ins, so the tests make no paid API calls.
 

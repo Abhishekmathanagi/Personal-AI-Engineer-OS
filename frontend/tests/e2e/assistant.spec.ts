@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { apiAs, signUp } from "./helpers";
 
 async function ask(page: Page, question: string) {
+  // Enter does nothing until the last answer is finished, a few milliseconds after it shows up.
+  await expect(page.getByRole("button", { name: "Stop" })).toBeHidden();
   await page.getByLabel("Your question").fill(question);
   await page.getByLabel("Your question").press("Enter");
 }

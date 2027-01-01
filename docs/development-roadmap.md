@@ -18,7 +18,7 @@
 - **The assistant's answers haven't been graded.** The tests check the loop, limits and safety with a fake model. They don't check how good the real answers are.
 - **Reminders only show inside the app.** There are no emails or phone notifications.
 - **Docker files haven't been run.**
-- **The online backend sleeps when nobody uses it,** because it is on a free plan. The first visit can take about a minute.
+- **The online backend sleeps when nobody uses it,** because it is on a free plan. The first visit can take about a minute, and the app says so while it waits.
 - **Keyboard users move cards with the menu,** because dragging needs a mouse.
 - **English only.**
 

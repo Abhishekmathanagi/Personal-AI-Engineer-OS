@@ -69,6 +69,29 @@ test("a backend that is down is explained, and retry works", async ({ page }) =>
   await expect(page.getByRole("listitem", { name: "DSA" })).toBeVisible();
 });
 
+test("a sleeping backend is explained, and the page loads when it wakes up", async ({ page }) => {
+  await signUp(page);
+  let wakeUp = () => {};
+  const awake = new Promise<void>((resolve) => (wakeUp = resolve));
+  let early = 0;
+  await page.route("**/api/health", async (route) => {
+    await awake;
+    await route.continue();
+  });
+  page.on("request", (request) => {
+    const fromThisPage = request.frame().url().endsWith("/settings"); // not from the dashboard
+    if (fromThisPage && request.url().endsWith("/api/subjects")) early += 1;
+  });
+  await page.goto("/settings");
+  const message = page.getByText("Waking up the server…");
+  await expect(message).toBeVisible();
+  expect(early).toBe(0); // nothing else is sent until the backend is awake
+  wakeUp();
+  await expect(page.getByRole("listitem", { name: "DSA" })).toBeVisible();
+  await expect(message).toBeHidden();
+  await expect(page.getByRole("alert").filter({ hasText: "didn't load" })).toHaveCount(0);
+});
+
 test("a session the backend refuses ends with a clear message", async ({ page }) => {
   await signUp(page);
   await page.route("**/api/me", (route) =>
