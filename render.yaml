@@ -4,7 +4,7 @@ services:
     runtime: python
     name: ai-engineer-os-api
     plan: free
-    region: singapore # choose the one closest to your database
+    region: frankfurt # the same place as the database (Supabase eu-central-1)
     rootDir: backend
     buildCommand: pip install -r requirements.txt
     # The free plan has no separate step for migrations, so they run before each start.
