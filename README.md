@@ -1,130 +1,176 @@
 # Personal AI Engineer OS
 
-One workspace for an AI engineering career: study time, goals, skills, projects, job applications, and an AI assistant that answers from your own data.
+A full-stack career workspace for AI engineers. It brings study time, goals, skills, projects and job applications together in one place, with an AI assistant that answers from the user's own data.
 
-![The dashboard with today's goals, study time and streak](docs/images/dashboard.png)
+**[Live application](https://personal-ai-engineer-os.vercel.app)** · [API health](https://ai-engineer-os-api.onrender.com/api/health) · [Architecture](docs/architecture.md) · [API reference](docs/api-documentation.md)
 
-Built with Next.js, FastAPI, PostgreSQL and LangGraph. It is tested from the database to the browser.
+![Dashboard showing today's goals, study time and streak](docs/images/dashboard.png)
 
-## What it does
+> **Note:** The application requires an account. The backend runs on a free plan that sleeps when idle, so the first request can take about a minute.
 
-- **Goals:** plan by day, with priority, category and time estimate. See them as lists or a calendar, and write a daily review.
-- **Study tracker:** a timer that survives a refresh, notes saved as you type, searchable history and charts by subject.
-- **Skills:** five levels, and you can only move up with evidence. See the gap to your target, and what needs practice.
-- **Projects:** a task board you can drag, milestones, deadlines, links and progress counted from finished tasks.
-- **Job applications:** a board from saved to offer, interviews, follow-ups, and which resume version gets interviews.
-- **Coding problems:** log what you tried, and see which topics and difficulties need work.
-- **Analytics and weekly report:** any period next to the one before, and a report you can save as PDF.
-- **AI career assistant:** reads your data with an agent, shows what it read, and keeps facts apart from estimates. It can suggest goals and projects, but only you can add them.
-- **Everywhere:** `Cmd+K` search, reminders, dark and light mode, phone layout, data export and account deletion.
+## Overview
 
-Every number comes from your own data. When there is too little of it, the app says so instead of showing a percentage that means nothing.
+Preparing for an AI engineering role usually means tracking progress across notes, spreadsheets and job boards. This project replaces them with a single application that records the work, measures progress from evidence, and highlights what to do next.
+
+All metrics are calculated from recorded data. When there is too little data for a reliable figure, the application says so instead of displaying a misleading percentage.
+
+## Features
+
+| Area | Capabilities |
+|---|---|
+| **Goals** | Daily planning with priorities, categories and time estimates, list and calendar views, and a daily review |
+| **Study tracker** | A timer that persists across refreshes, autosaved notes, searchable history and charts by subject |
+| **Skills** | Five proficiency levels that require evidence to advance, with gap analysis against a target |
+| **Projects** | Drag-and-drop task board, milestones, deadlines and progress derived from completed tasks |
+| **Job applications** | Pipeline from saved to offer, with interviews, follow-ups and resume version performance |
+| **Coding practice** | Problem log with analysis by topic and difficulty |
+| **Analytics** | Period-over-period comparison and a weekly report that can be saved as PDF |
+| **AI career assistant** | A LangGraph agent that reads the user's data, shows its sources, and separates facts from estimates |
+| **Platform** | Global search (`Cmd+K`), reminders, light and dark themes, responsive layout, data export and account deletion |
 
 ## Screenshots
 
-The data in these pictures is made up. The assistant's answers come from the test model.
+The screenshots use sample data, and the assistant's response comes from a test model.
 
 | | |
 |---|---|
-| ![Analytics with study time by day](docs/images/analytics.png) **Analytics** | ![An answer with facts and an estimate](docs/images/assistant.png) **AI assistant** |
-| ![A project with its task board](docs/images/project.png) **Projects** | ![Job applications on a board](docs/images/applications.png) **Job applications** |
+| ![Analytics page with study time by day](docs/images/analytics.png) **Analytics** | ![Assistant answer with facts and an estimate](docs/images/assistant.png) **AI assistant** |
+| ![Project page with its task board](docs/images/project.png) **Projects** | ![Job applications on a board](docs/images/applications.png) **Job applications** |
 
-<img src="docs/images/phone.png" alt="The dashboard on a phone, in light mode" width="260">
+<img src="docs/images/phone.png" alt="Dashboard on a phone in the light theme" width="260">
 
-## How it fits together
+## Technology
+
+| Layer | Technologies |
+|---|---|
+| **Frontend** | Next.js 16, React 19, TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query, Zod, Recharts, dnd-kit, Motion |
+| **Backend** | Python 3.12, FastAPI, SQLAlchemy 2, Pydantic 2, Alembic |
+| **Database and authentication** | PostgreSQL, Supabase Auth |
+| **AI** | LangGraph, LangChain, OpenAI |
+| **Testing and quality** | pytest, Vitest, Playwright, axe-core, Ruff, mypy, ESLint |
+| **Hosting** | Vercel (frontend), Render (backend), Supabase (database) |
+
+## Architecture
 
 ```mermaid
 flowchart LR
   Browser["Browser (Next.js)"] -- "email and password" --> Supabase["Supabase Auth"]
   Supabase -- "signed token" --> Browser
   Browser -- "request + token" --> API["FastAPI"]
-  API -- "fetches public keys to check tokens" --> Supabase
+  API -- "public keys, to verify tokens" --> Supabase
   API --> DB[("PostgreSQL")]
-  API -- "question + the data it needs" --> OpenAI["OpenAI"]
+  API -- "question + relevant data" --> OpenAI["OpenAI"]
 ```
 
-Three choices worth a look:
+### Key design decisions
 
-- **The AI can't change anything.** It has no tool that writes. A suggestion becomes a goal only when you press **Add**, and normal code does the saving.
-- **The user comes only from the checked token.** Tests try to read and change another person's data for each kind of item.
-- **Totals are never stored.** The dashboard, reports and reminders are worked out when you look, so they can't be out of date.
+- **The AI assistant is read-only.** The agent has no tool that can modify data. Its suggestions are saved only after the user approves them, and standard application code performs the write.
+- **Agent usage is bounded.** Each question is limited to 5 model calls and 150 seconds, and each user to 20 questions an hour and 60 a day.
+- **User data is isolated.** Identity comes only from the verified token, every query is scoped to that user, and automated tests attempt cross-user access for each kind of item.
+- **Totals are calculated on request.** Dashboards, reports and reminders always reflect the current data, because derived values are never stored.
 
-More in [docs/architecture.md](docs/architecture.md).
+See [Architecture](docs/architecture.md) for the request flow, security model and trade-offs.
 
-## Set up once
+## Getting started
 
-You need Node.js 24, Python 3.12, PostgreSQL and a free [Supabase](https://supabase.com) project.
+### Prerequisites
 
-1. Run `cp .env.example .env`.
-2. In Supabase, press **Connect** and copy the project URL and publishable key into `.env`.
-3. In Supabase, open **Authentication → URL Configuration** and check that the **Site URL** is `http://localhost:3000`. This is the default, and email links need it.
-4. Optional, for the AI assistant: create a key on the [OpenAI platform](https://platform.openai.com/api-keys) and add it to `.env` as `OPENAI_API_KEY=...`. OpenAI charges for each question. Everything else works without it.
+- Node.js 24
+- Python 3.12
+- PostgreSQL
+- A free [Supabase](https://supabase.com) project
+- Optional: an [OpenAI API key](https://platform.openai.com/api-keys) for the assistant. OpenAI charges for usage. All other features work without it.
 
-The assistant uses `gpt-6-luna`. To try another model, add `OPENAI_MODEL=...` to `.env`. Other limits, such as questions per hour, are in `backend/app/core/config.py`.
+### Configuration
 
-## Run it
+1. Create the environment file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. In Supabase, select **Connect**, then copy the project URL and publishable key into `.env`.
+3. In Supabase, under **Authentication → URL Configuration**, add `http://localhost:3000/**` to the redirect URLs.
+4. To enable the assistant, set `OPENAI_API_KEY` in `.env`. The default model is `gpt-6-luna`, and `OPENAI_MODEL` overrides it.
+
+Usage limits are defined in `backend/app/core/config.py`.
+
+### Run locally
 
 ```bash
 ./dev.sh
 ```
 
-This starts the database, the backend and the frontend. Then open:
+This starts the database, backend and frontend.
 
-- http://localhost:3000 for the app
-- http://localhost:8000/docs for the API documentation
+| Service | Address |
+|---|---|
+| Application | http://localhost:3000 |
+| API documentation | http://localhost:8000/docs |
 
-Press `Ctrl+C` to stop. The database keeps running until you run `backend/scripts/db.sh stop`.
+Press `Ctrl+C` to stop the application. The database keeps running until `backend/scripts/db.sh stop`.
 
-## Check it
+## Testing
+
+| Suite | Tests | Scope |
+|---|---|---|
+| Backend | 234 | API, business rules and data isolation against a real PostgreSQL database |
+| Unit | 84 | Frontend functions and components |
+| Browser | 56 | Complete user journeys and accessibility checks in Chrome |
+
+Supabase and OpenAI are replaced with local stand-ins, so the tests make no paid API calls.
 
 ```bash
 backend/scripts/db.sh start
 
+# Backend
 cd backend
 .venv/bin/python -m pytest
 .venv/bin/ruff check .
 .venv/bin/mypy
 
+# Frontend
 cd ../frontend
 npm run lint
 npm run typecheck
 npm test
-npm run test:e2e    # needs Google Chrome
+npm run test:e2e    # requires Google Chrome
 ```
 
-The browser tests run the real frontend, backend and database. Only Supabase and OpenAI are replaced, by small stand-ins, so the tests are free.
+The quality of the assistant's answers has not been formally evaluated yet. This is the next item on the [roadmap](docs/development-roadmap.md).
 
-The browser tests include one full journey through the app, and an accessibility check of every page in four layouts.
+## Project structure
+
+```text
+frontend/
+  app/          Pages and routes
+  components/   User interface components
+  hooks/        Data loading and shared React logic
+  lib/          API client, Supabase setup and utilities
+  tests/        Unit and browser tests
+backend/
+  app/api/      API routes and dependencies
+  app/services/ Business logic
+  app/agents/   AI assistant: prompt, tools and graph
+  app/models/   Database models
+  app/schemas/  Request and response schemas
+  app/core/     Configuration, security and error handling
+  alembic/      Database migrations
+  tests/        Backend tests
+docs/           Technical documentation and learning guides
+```
 
 ## Documentation
 
-| Page | What is in it |
+| Document | Contents |
 |---|---|
-| [Architecture](docs/architecture.md) | How the parts work together, and why |
-| [Database](docs/database-schema.md) | Every table and how they connect |
-| [API](docs/api-documentation.md) | Every endpoint, with errors and examples |
-| [Deployment](docs/deployment.md) | How to put it online, or run it with Docker |
-| [Roadmap](docs/development-roadmap.md) | What is done, known limits and ideas |
-| [Learning guides](docs/learning) | One for each phase, with exercises and interview questions |
+| [Architecture](docs/architecture.md) | System design, security model and technical decisions |
+| [Database schema](docs/database-schema.md) | Tables and relationships |
+| [API reference](docs/api-documentation.md) | Endpoints, errors and examples |
+| [Deployment](docs/deployment.md) | Hosting on Supabase, Render and Vercel, and the Docker setup |
+| [Roadmap](docs/development-roadmap.md) | Completed work, known limitations and planned improvements |
+| [Learning guides](docs/learning) | A guide to each development phase |
 
-## Folders
+## Author
 
-```text
-frontend/app/          pages: each folder is one URL
-frontend/components/   reusable pieces of the interface
-frontend/hooks/        shared React logic, including loading data
-frontend/lib/          helpers, API client and Supabase setup
-frontend/proxy.ts      runs before each page and checks the login
-backend/app/api/       API routes
-backend/app/services/  the logic behind the routes
-backend/app/agents/    the AI assistant: prompt, tools and loop
-backend/app/models/    database tables
-backend/app/schemas/   the shape of requests and responses
-backend/app/core/      settings, security and errors
-backend/alembic/       database migrations
-docs/learning/         a short guide for each phase
-```
-
-## Tech
-
-Next.js, TypeScript, Tailwind CSS, shadcn/ui, Motion, Recharts, dnd-kit, TanStack Query, FastAPI, SQLAlchemy, Alembic, PostgreSQL, Supabase Auth, LangGraph and OpenAI.
+Developed by [Abhishek Mathangi](https://github.com/Abhishekmathanagi).

@@ -1,8 +1,8 @@
 # Put it online
 
-The app isn't online yet. This page explains how to do it with free plans: **Supabase** for the database, **Render** for the backend and **Vercel** for the frontend.
+The app is online at https://personal-ai-engineer-os.vercel.app. This page explains how it was set up, with free plans: **Supabase** for the database, **Render** for the backend and **Vercel** for the frontend.
 
-Checked against the official docs on 1 January 2027. The backend start command, the frontend build and both setup files were tested on a computer, but not on the real services. Free plans change, so check the links before you start.
+Checked against the official docs and used for the real setup on 1 January 2027. Free plans change, so check the links before you start.
 
 ## What the free plans can't do
 
@@ -19,7 +19,8 @@ Don't use Render's own free database: it is deleted after 30 days.
 You already have a Supabase project for the login. The same project can hold the data.
 
 1. Press **Connect** and choose **Session pooler**. Render needs this one, because the direct address only works over IPv6 on the free plan.
-2. Copy the address and put your database password in it. If the password has characters such as `&`, `#` or `?`, they must be [percent-encoded](https://en.wikipedia.org/wiki/Percent-encoding).
+2. Copy the address and put your database password in it. If the password has characters such as `&`, `#` or `?`, they must be [percent-encoded](https://en.wikipedia.org/wiki/Percent-encoding). A password with only letters and numbers avoids this.
+3. Look at the region in the address, such as `eu-central-1`. The `region` in [render.yaml](../render.yaml) should be the one closest to it, and it is hard to change later.
 
 Keep this address secret. Anyone who has it can read everything.
 
@@ -40,6 +41,8 @@ Supabase puts a public API in front of the database. The migrations turn on row 
 3. When it is ready, open `https://<your-backend>.onrender.com/api/health`. It should say `{"status":"ok"}`.
 
 The tables are created on the first start.
+
+If the log says `password authentication failed`, the password in `DATABASE_URL` is wrong. Remove the `[ ]` brackets around it, or reset the database password in Supabase and save the new address in Render.
 
 ## 3. Frontend, on Vercel
 
